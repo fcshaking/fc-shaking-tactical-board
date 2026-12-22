@@ -32,28 +32,27 @@
   .legend i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid rgba(0,0,0,.55)}
   .legend .us{background:var(--us);box-shadow:0 0 10px rgba(255,210,51,.5)} .legend .them{background:var(--them)}
 
-  .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 12px}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:0 0 auto;border:1px solid var(--edge);background:var(--card);color:var(--muted);border-radius:999px;padding:9px 14px 9px 10px;font:600 13px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .18s,color .18s,transform .18s}
-  .tab .k{width:20px;height:20px;border-radius:50%;background:var(--card2);color:var(--muted);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-  .tab[aria-selected="true"]{background:var(--us);color:var(--us-ink);border-color:var(--us);box-shadow:0 6px 20px rgba(255,210,51,.25)}
-  .tab[aria-selected="true"] .k{background:rgba(0,0,0,.18);color:var(--us-ink)}
-  .tab-group{flex:0 0 auto;align-self:center;font-size:12px;font-weight:800;letter-spacing:.1em;border-radius:8px;padding:5px 9px;margin-left:10px}
-  .tab-group:first-child{margin-left:0}
-  .tab-group[data-g="수비"]{background:#8cc8ff;color:#0a1a2a}
-  .tab-group[data-g="공격 전개"]{background:var(--us);color:var(--us-ink)}
-  .tab-group[data-g="세트피스"]{background:#ffa94d;color:#2a1600}
-  .tab[data-g="세트피스"]{border-color:rgba(255,169,77,.35)} .tab[data-g="세트피스"] .k{background:rgba(255,169,77,.22);color:#ffa94d}
-  .tab[data-g="세트피스"][aria-selected="true"]{background:#ffa94d;color:#2a1600;border-color:#ffa94d;box-shadow:0 6px 20px rgba(255,169,77,.25)}
-  .tab[data-g="세트피스"][aria-selected="true"] .k{background:rgba(0,0,0,.18);color:#2a1600}
-  .tab[data-g="수비"]{border-color:rgba(140,200,255,.35)} .tab[data-g="수비"] .k{background:rgba(140,200,255,.22);color:#8cc8ff}
-  .tab[data-g="공격 전개"]{border-color:rgba(255,210,51,.3)} .tab[data-g="공격 전개"] .k{background:rgba(255,210,51,.2);color:var(--us)}
-  .tab[data-g="수비"][aria-selected="true"]{background:#8cc8ff;color:#0a1a2a;border-color:#8cc8ff;box-shadow:0 6px 20px rgba(140,200,255,.25)}
-  .tab[data-g="수비"][aria-selected="true"] .k{background:rgba(0,0,0,.18);color:#0a1a2a}
+  /* 전술 고르기: 1줄 = 상황 3개(항상 다 보임), 2줄 = 그 상황의 전술(줄바꿈) */
+  [data-g="수비"]{--gc:#8cc8ff;--gi:#0a1a2a;--gs:rgba(140,200,255,.07);--gb:rgba(140,200,255,.35)}
+  [data-g="세트피스"]{--gc:#ffa94d;--gi:#2a1600;--gs:rgba(255,169,77,.07);--gb:rgba(255,169,77,.35)}
+  [data-g="공격 전개"]{--gc:var(--us);--gi:var(--us-ink);--gs:rgba(255,210,51,.07);--gb:rgba(255,210,51,.32)}
+  .picker{margin:2px 0 14px}
+  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .grp{border:1px solid var(--gb);background:var(--card);color:var(--gc);border-radius:14px;padding:9px 4px 8px;cursor:pointer;font:800 15px var(--font);display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;transition:background .18s,color .18s}
+  .grp small{font-size:11px;font-weight:600;color:var(--muted)}
+  .grp[aria-pressed="true"]{background:var(--gc);color:var(--gi);border-color:var(--gc)}
+  .grp[aria-pressed="true"] small{color:inherit;opacity:.7}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:9px;border-radius:14px;background:var(--gs);border:1px solid var(--gb)}
+  .kg{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}
+  .kind{font-size:11.5px;font-weight:800;color:var(--gc);margin-left:6px;letter-spacing:.02em}
+  .tab{border:1px solid var(--gb);background:var(--card);color:var(--text);border-radius:999px;padding:7px 12px;font:600 13.5px var(--font);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .18s,color .18s}
+  .tab[aria-selected="true"]{background:var(--gc);color:var(--gi);border-color:var(--gc);font-weight:800}
+  .tab .tmp{font-size:10.5px;font-weight:800;color:#ff9b9b;border:1px solid rgba(255,155,155,.5);border-radius:6px;padding:0 4px;line-height:1.5}
+  .tab[aria-selected="true"] .tmp{color:inherit;border-color:currentColor;opacity:.75}
   .group-h{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;border-radius:8px;padding:5px 10px;margin:18px 0 8px}
   .group-h[data-g="수비"]{background:#8cc8ff;color:#0a1a2a} .group-h[data-g="공격 전개"]{background:var(--us);color:var(--us-ink)} .group-h[data-g="세트피스"]{background:#ffa94d;color:#2a1600}
   .group-h:first-child{margin-top:0}
-  .tab:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--us);outline-offset:2px}
+  .tab:focus-visible,.grp:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--us);outline-offset:2px}
 
   .board{border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;background:#151b17;box-shadow:0 12px 32px rgba(0,0,0,.35)}
   .scene-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px 6px}
@@ -137,7 +136,7 @@
   .frame ul{margin:0;padding-left:18px}
   .frame li{margin:4px 0;font-size:14px;color:#d5dcd2}
   footer{margin-top:26px;color:var(--faint);font-size:12px;line-height:1.55}
-  @media (prefers-reduced-motion:reduce){.tab,.btn,.seg button{transition:none}}
+  @media (prefers-reduced-motion:reduce){.tab,.grp,.btn,.seg button{transition:none}}
 </style>
 </head>
 <body>
@@ -148,7 +147,7 @@
     <div class="legend"><span><i class="us"></i>우리</span><span><i class="them"></i>상대</span><span>▲ 위가 상대 골대</span></div>
   </header>
 
-  <div class="tabs" role="tablist" id="tabs"></div>
+  <nav class="picker" id="tabs" aria-label="전술 고르기"></nav>
 
   <div class="board">
     <div class="scene-head"><h2 id="sceneTitle"></h2><span class="src" id="sceneUpd"></span></div>
@@ -261,7 +260,7 @@
       ],
       notes:['옆으로 누운 Y. 골대 안으로 들어가지 말고 5m 선까지 나와서 앞에 둘이 선다.','앞1 왼쪽(골라인 쪽)은 지아가 본다. 가운데로 들어오는 공은 앞1이 발 뻗어 끊는다.','라인 쪽 상대에게 패스가 가면 앞2가 나간다. 달려들지 말고 슛 각과 안쪽 패스 각을 막는 자리로. 앞1도 슈팅각 안쪽으로 한 발. 가운데는 자리 지키고 자기 맨투맨만 확인.','골대 앞에서 등지는 상대는 몸싸움 말고 그 앞에 선다. 애매하면 밖으로 걷어낸다.','끝나면 지아가 잡아서 끝이 뛰는 앞 공간으로 던지고, 끝은 그대로 골레이로와 1대1.'] },
 
-    { key:'kickin-def', updated:'2026-11-04', group:'세트피스', tab:'우리 진영 킥인', title:'우리 진영 킥인: 피보 페이크, 판단은 공 가진 사람',
+    { key:'kickin-def', updated:'2026-11-04', group:'세트피스', tab:'킥인 · 우리 진영', title:'우리 진영 킥인: 피보 페이크, 판단은 공 가진 사람',
       players:[P('gk',US,'골레'),P('al',US,'아라'),P('fx',US,'픽소'),P('ar',US,'아라'),P('pv',US,'피보'),P('t1',THEM,''),P('t2',THEM,''),P('t3',THEM,''),P('t4',THEM,''),P('tg',THEM,'골레')],
       start:{gk:[10,38.6],al:[0.8,28],fx:[5.2,33.2],ar:[9.4,22.8],pv:[3.8,16.2], t1:[3.5,24.5],t2:[9.4,20],t3:[6.2,30],t4:[4.6,13.6],tg:[10,1.4]},
       ball:[0.8,28],
@@ -288,7 +287,7 @@
       ],
       notes:['우리 진영 킥인이 우리 공이면 그쪽 아라가 찬다. 픽소는 뒤 왼쪽, 반대편 아라는 가운데, 피보는 킥인하는 쪽 사이드 위.','피보는 사이드로 내려와서 받을 것처럼 하다가 그 높이에서 가로로 중간으로 빠진다. 상대는 피보 위쪽(골대 쪽)에 붙어 있다. 반대편 아라는 자리를 비워주며 위로. 판단은 공 가진 사람.','아라는 어느 쪽이든 사이드라인으로 들어간다. 수비가 피보를 따라가면 라인 따라 아라에게.','안 따라가면 중간의 피보에게.'] },
 
-    { key:'kickin-shot', updated:'2026-11-03', group:'세트피스', tab:'상대 진영 킥인', title:'상대 진영 킥인: 살짝 밀어주고 바로 슈팅',
+    { key:'kickin-shot', updated:'2026-11-03', group:'세트피스', tab:'킥인 · 상대 진영', title:'상대 진영 킥인: 살짝 밀어주고 바로 슈팅',
       players:[P('k',US,'킥'),P('sh',US,'슛'),P('fx',US,'픽소'),P('pv',US,'피보'),P('t1',THEM,''),P('t2',THEM,''),P('t3',THEM,''),P('tg',THEM,'골레')],
       start:{k:[0.4,9],sh:[3,12.5],fx:[10,20],pv:[12,8], t1:[4.5,8],t2:[11,11],t3:[9,18],tg:[10,1.4]},
       ball:[0.4,9],
@@ -301,7 +300,7 @@
       ],
       notes:['슈팅 가능한 거리의 킥인이면 때릴 사람 앞으로 살짝 밀어주고 바로 골대로.','피보는 파포스트로.'] },
 
-    { key:'corner-left', updated:'2026-11-04', group:'세트피스', tab:'왼쪽 코너킥', title:'왼쪽 코너·킥인: 무조건 두더지',
+    { key:'corner-left', updated:'2026-11-04', group:'세트피스', tab:'코너 · 왼쪽', title:'왼쪽 코너·킥인: 무조건 두더지',
       players:[P('k',US,'킥'),P('n1',US,'1'),P('n2',US,'2'),P('n3',US,'3'),P('m1',THEM,''),P('m2',THEM,''),P('m3',THEM,''),P('tg',THEM,'골레')],
       start:{k:[0.6,0.6],n1:[5,7],n2:[9,7],n3:[13,7], m1:[5.5,4.6],m2:[9.6,4.8],m3:[13.4,4.8],tg:[10,1.4]},
       ball:[0.6,0.6],
@@ -318,7 +317,7 @@
       ],
       notes:['왼쪽 코너·킥인은 2번 슈팅 각이 안 나오니까 무조건 두더지. 가로로 한 줄, 킥인 쪽부터 1·2·3번.','1번이 스크린 걸고 니어로 튀어나가고, 2번도 같이 골대 앞으로. 3번은 뒤에서 커버. 킥인 차는 사람은 차고 나서 조금 내려올 생각만.','킥인은 낮고 빠르게 골문 앞으로. 1·2번 중 먼저 닿는 사람이 발 갖다 대서 슈팅.'] },
 
-    { key:'corner-right', updated:'2026-09-12', group:'세트피스', tab:'오른쪽 코너킥', title:'오른쪽 코너·킥인: 1번 스크린',
+    { key:'corner-right', updated:'2026-09-12', group:'세트피스', tab:'코너 · 오른쪽', title:'오른쪽 코너·킥인: 1번 스크린',
       players:[P('k',US,'킥'),P('n1',US,'1'),P('n2',US,'2'),P('n3',US,'3'),P('m1',THEM,''),P('m2',THEM,''),P('m3',THEM,''),P('tg',THEM,'골레')],
       start:{k:[19.4,0.6],n1:[15,7],n2:[11,7],n3:[7,7], m1:[14.5,4.6],m2:[9.8,4.8],m3:[6.6,4.8],tg:[10,1.4]},
       ball:[19.4,0.6],
@@ -370,7 +369,7 @@
       ],
       notes:['킥오프에서 아라로 빼지 않는다. 민지가 유진에게 주고 유진이 바로 1대1.','상대 피보는 못 따라오고, 상대 아라는 관여 못 한다. 상대 픽소랑 1대1.','민지는 주자마자 반대편 파포스트에 가 있는다.','픽소가 유진에게 나오면 민지에게, 민지 쪽으로 쏠리면 유진이 슈팅.'] },
 
-    { key:'kickin-line', updated:'2026-11-04', group:'세트피스', tab:'(임시) 가로 킥인 (고정)', title:'(임시) 가로 킥인 (고정): 콜한 번호가 받고, 다음 번호가 파라로 빠진다',
+    { key:'kickin-line', updated:'2026-11-04', group:'세트피스', tab:'킥인 · 하프라인 고정', temp:true, title:'(임시) 가로 킥인 (고정): 콜한 번호가 받고, 다음 번호가 파라로 빠진다',
       players:[P('k',US,'킥'),P('n1',US,'1'),P('n2',US,'2'),P('n3',US,'3'),P('m1',THEM,''),P('m2',THEM,''),P('m3',THEM,''),P('m4',THEM,''),P('tg',THEM,'골레')],
       start:{k:[0.6,18],n1:[5,18],n2:[9.5,18],n3:[14,18], m1:[5,15.4],m2:[9.5,15.4],m3:[14,15.4],m4:[10,9],tg:[10,1.4]},
       ball:[0.6,18],
@@ -398,7 +397,7 @@
       ],
       notes:['하프라인 근처 우리 킥인. 나머지 셋이 킥인하는 사람과 가로로 일렬, 가까운 순서로 1·2·3번. 킥인하는 사람이 번호를 콜.','"2번" 콜: 킥인 → 2번, 1번이 킥인 쪽으로 붙었다가 라인 따라 파라. 2번이 1번에게 찔러주고 1번 슈팅. 킥인은 1번 오른발에 주듯이 차면 2번 오른발로 간다.','"1번" 콜: 킥인 → 1번, 2번이 앞으로 뛰어 1번 수비 앞을 스치며(블록) 라인 따라 파라. 1번이 2번에게 찔러주고 2번 슈팅.','킥인 찬 사람과 3번은 움직이지 않는다.'] },
 
-    { key:'kickin-line-move', updated:'2026-11-04', group:'세트피스', tab:'(임시) 가로 킥인 (움직임)', title:'(임시) 가로 킥인 (움직임): 찔러준 사람은 받을 각으로, 3번은 파포로',
+    { key:'kickin-line-move', updated:'2026-11-04', group:'세트피스', tab:'킥인 · 하프라인 움직임', temp:true, title:'(임시) 가로 킥인 (움직임): 찔러준 사람은 받을 각으로, 3번은 파포로',
       players:[P('k',US,'킥'),P('n1',US,'1'),P('n2',US,'2'),P('n3',US,'3'),P('m1',THEM,''),P('m2',THEM,''),P('m3',THEM,''),P('m4',THEM,''),P('tg',THEM,'골레')],
       start:{k:[0.6,18],n1:[5,18],n2:[9.5,18],n3:[14,18], m1:[5,15.4],m2:[9.5,15.4],m3:[14,15.4],m4:[10,9],tg:[10,1.4]},
       ball:[0.6,18],
@@ -1095,8 +1094,32 @@
   }
 
   /* ---------- 화면 (탭, 캡션, 버튼) ---------- */
-  function buildTabs(){let g=null,n=0;SCENES.forEach((s,i)=>{if(s.group!==g){g=s.group;n=0;const l=document.createElement('span');l.className='tab-group';l.dataset.g=g;l.textContent=g;tabs.appendChild(l);}const b=document.createElement('button');b.className='tab';b.dataset.g=s.group;b.setAttribute('role','tab');n++;b.innerHTML=`<span class="k">${n}</span>${s.tab}`;b.onclick=()=>loadScene(i,true);tabs.appendChild(b);});}
-  function buildFrames(){const f=$('frames');let g=null,n=0;SCENES.forEach((s,i)=>{if(s.group!==g){g=s.group;n=0;const h=document.createElement('h3');h.className='group-h';h.dataset.g=g;h.textContent=g;f.appendChild(h);}const d=document.createElement('div');d.className='frame';n++;d.innerHTML=`<h3><span class="k">${n}</span>${s.title}<span class="upd">${s.updated.replace(/-/g,'.')}</span></h3><ul>${s.notes.map(x=>`<li>${x}</li>`).join('')}</ul>`;f.appendChild(d);});}
+  // 전술 고르기: 상황(수비/세트피스/공격 전개) 하나 고르면 그 상황 전술만 아래에
+  const GROUPS=[{g:'수비',sub:'상대 공일 때'},{g:'세트피스',sub:'킥오프 · 킥인 · 코너'},{g:'공격 전개',sub:'우리 공일 때'}];
+  const RANK=['our-kickoff','kickin-def','kickin-line','kickin-line-move','kickin-shot','corner-left','corner-right']; // 세트피스는 종류끼리
+  const ORDER=SCENES.map((s,i)=>i).sort((a,b)=>{const ga=GROUPS.findIndex(x=>x.g===SCENES[a].group),gb=GROUPS.findIndex(x=>x.g===SCENES[b].group);if(ga!==gb)return ga-gb;const ra=RANK.indexOf(SCENES[a].key),rb=RANK.indexOf(SCENES[b].key);return (ra-rb)||(a-b);});
+  let curGroup=null;const lastInGroup={};
+  function buildTabs(){
+    tabs.innerHTML='<div class="groups"></div><div class="chips" role="tablist" aria-label="전술"></div>';
+    GROUPS.forEach(G=>{const b=document.createElement('button');b.className='grp';b.dataset.g=G.g;b.setAttribute('aria-pressed','false');b.innerHTML=`${G.g}<small>${G.sub}</small>`;
+      b.onclick=()=>{if(curGroup===G.g)return;loadScene(lastInGroup[G.g]!=null?lastInGroup[G.g]:ORDER.find(j=>SCENES[j].group===G.g),true);};tabs.firstChild.appendChild(b);});
+  }
+  function showGroup(g){
+    if(curGroup===g)return;curGroup=g;
+    tabs.querySelectorAll('.grp').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+    const ch=tabs.querySelector('.chips');ch.innerHTML='';ch.dataset.g=g;
+    // '킥인', '코너'는 머리말로 한 번만. 머리말은 첫 칩과 붙어 다니고, 칩이 3개 이하면 묶음째 줄을 넘긴다
+    const runs=[];ORDER.filter(i=>SCENES[i].group===g).forEach(i=>{const s=SCENES[i],[k,rest]=s.tab.includes(' · ')?s.tab.split(' · '):[null,s.tab];
+      const last=runs[runs.length-1];if(k&&last&&last.k===k)last.items.push({i,rest,s});else runs.push({k,items:[{i,rest,s}]});});
+    const chip=({i,rest,s})=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.dataset.i=i;b.setAttribute('aria-label',s.tab+(s.temp?' (임시)':''));
+      b.innerHTML=rest+(s.temp?'<span class="tmp">임시</span>':'');b.onclick=()=>loadScene(i,true);return b;};
+    runs.forEach(r=>{if(!r.k){r.items.forEach(it=>ch.appendChild(chip(it)));return;}
+      const l=document.createElement('span');l.className='kind';l.textContent=r.k;
+      const box=document.createElement('span');box.className='kg';box.appendChild(l);
+      const n=r.items.length<=3?r.items.length:1;r.items.slice(0,n).forEach(it=>box.appendChild(chip(it)));ch.appendChild(box);
+      r.items.slice(n).forEach(it=>ch.appendChild(chip(it)));});
+  }
+  function buildFrames(){const f=$('frames');let g=null,n=0;ORDER.forEach(i=>{const s=SCENES[i];if(s.group!==g){g=s.group;n=0;const h=document.createElement('h3');h.className='group-h';h.dataset.g=g;h.textContent=g;f.appendChild(h);}const d=document.createElement('div');d.className='frame';n++;d.innerHTML=`<h3><span class="k">${n}</span>${s.title}<span class="upd">${s.updated.replace(/-/g,'.')}</span></h3><ul>${s.notes.map(x=>`<li>${x}</li>`).join('')}</ul>`;f.appendChild(d);});}
 
   const R2=make2D();let R3=null,view=R2;
   let want3d=true;try{want3d=localStorage.getItem('f2f-view')!=='2d';}catch(e){}
@@ -1116,8 +1139,8 @@
   }
   function loadScene(i,fromUser){
     stopPlay();pending=null;sceneIdx=i;const s=SCENES[i];optIdx=0;
-    const tabEls=[...tabs.querySelectorAll('.tab')];tabEls.forEach((t,j)=>t.setAttribute('aria-selected',j===i));
-    if(fromUser)tabEls[i].scrollIntoView({inline:'center',block:'nearest',behavior:reduce?'auto':'smooth'});
+    showGroup(s.group);lastInGroup[s.group]=i;
+    tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',+t.dataset.i===i));
     $('sceneTitle').textContent=s.title;$('sceneUpd').textContent='업데이트 '+s.updated.replace(/-/g,'.');
     const opts=$('opts');opts.innerHTML='';opts.hidden=!s.options;
     if(s.options)s.options.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o.label;b.setAttribute('aria-pressed',j===optIdx);b.onclick=()=>{if(optIdx===j)return;optIdx=j;switchOption();};opts.appendChild(b);});
