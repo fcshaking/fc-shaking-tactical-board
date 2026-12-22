@@ -192,7 +192,8 @@
 
 <script>
 (function(){
-  /* 좌표계: 가로 20m, 세로 40m. y=0 상대 골라인(위), y=40 우리 골라인(아래). 이동은 [x,y] 또는 {to:[x,y], via:[cx,cy]}(커브) */
+  /* 좌표계: 가로 20m, 세로 40m. y=0 상대 골라인(위), y=40 우리 골라인(아래). 이동은 [x,y] 또는 {to:[x,y], via:[cx,cy]}(커브)
+     공은 누가 차고 받는지 자동으로 판단. 애매할 때만 kick:{by:'차는 사람', to:'받는 사람', space:true(빈 공간으로), lead:'그 공간으로 뛰는 사람'} */
   const US='us', THEM='them';
   const P=(id,team,label)=>({id,team,label});
 
@@ -210,7 +211,7 @@
          ball:[4.5,11.5], move:{al:[3.6,13.6],pv:[9.5,15],ar:[16,16.5],fx:[10,21.5],t1:[8,15.5],t2:[12.5,14.5]},
          zones:[{x:0,y:7.5,w:3,h:9,c:'rgba(255,93,93,.28)',stroke:'rgba(255,93,93,.9)'}], marks:[{x:2.6,y:6.2,t:'바깥 막기'}], lines:[['al',1.8,10.2,'block']]},
         {title:'제일 위험한 순간: 압박 뒤로 공이 빠질 때', text:'밀고 올라갔는데 공이 툭 빠져서 우리 뒤로 들어오는 순간이 꼭 온다. 그러면 <b>픽소 vs 상대 피보 1대1.</b> 픽소는 상대가 <span class="risk">돌아서지 못하게</span> 자세만 잡고 버티면 된다.',
-         ball:[13,27], move:{t4:[13.2,25.4],fx:[12,28.6]}, marks:[{x:15.8,y:27.2,t:'1대1'}]},
+         ball:[13,27], kick:{to:'t4'}, move:{t4:[13.2,25.4],fx:[12,28.6]}, marks:[{x:15.8,y:27.2,t:'1대1'}]},
         {title:'나머지는 바로 내려와서 같이 잡는다', text:'뒤로 빠진 공을 <b>얼마나 빨리 내려와서 같이 압박하느냐</b>가 관건. 뒤로 다시 나가는 공은 괜찮음. 여기서 반응 늦으면 그대로 실점.',
          move:{pv:[11,23.2],al:[8.5,25],ar:[15.5,23.6]}},
       ],
@@ -254,7 +255,7 @@
         {title:'끝나면 지아가 잡는다', text:'앞에서 상황이 끝나고 <b>지아가 공을 잡으면</b> 바로 다음.',
          ball:[7.8,39.3]},
         {title:'끝은 뛰고, 지아는 그 앞 공간으로 던진다', text:'끝은 상황 끝나는 순간 바로 뛴다. 지아는 <b>끝이 달려가는 앞 공간으로</b> 던져준다.',
-         ball:[11.4,12], move:{d:[11,15]}},
+         ball:[11.4,12], kick:{lead:'d'}, move:{d:[11,15]}},
         {title:'끝은 그대로 골레이로와 1대1', text:'상대 넷이 다 올라와 있으니까 끝은 돌아볼 것 없이 <b>그대로 뛰어서 골레이로와 1대1.</b>',
          ball:[10.6,5.5], move:{d:[10.8,7]}},
       ],
@@ -294,7 +295,7 @@
       steps:[
         {title:'슈팅 가능한 거리에서 킥인이면', text:'<b>슈팅 가능한 거리</b>의 킥인일 때. 킥인은 누가 해도 된다.'},
         {title:'라인에서 살짝 밀어준다', text:'킥인하는 사람은 <b>슈팅할 사람 앞으로 살짝만 밀어준다.</b>',
-         ball:[2.4,11.2]},
+         ball:[2.4,11.2], kick:{space:true}},
         {title:'바로 골대로 때린다', text:'슈팅할 사람은 <b>바로 골대로 때린다.</b> 피보는 파포스트로.',
          ball:[10.4,0.4], move:{sh:[2.8,11.6],pv:[12.8,3.8]}, lines:[['sh',10.4,0.4,'shot']]},
       ],
@@ -311,9 +312,9 @@
         {title:'1·2번은 골대 앞으로, 3번은 뒤에서 커버', text:'1번은 막던 상대 힘을 이용해 <b>니어로 튀어나가고</b>, 2번도 <b>같이 골대 앞으로 들어간다.</b> 3번은 <b>뒤에 남아 커버.</b> 킥인 차는 사람은 차고 나서 조금 내려올 생각만.',
          move:{n1:[7.4,2.6],n2:[9.6,2.4],n3:[12.5,9.5]}},
         {title:'킥인은 낮고 빠르게 골문 앞으로', text:'킥인 차는 사람은 <b>낮고 빠르게(두더지)</b> 골문 앞으로 깔아준다.',
-         ball:[8.8,2.8]},
+         ball:[8.8,2.8], kick:{space:true}},
         {title:'1·2번 중 먼저 닿는 사람이 슈팅', text:'1·2번이 공 쪽으로 들어가서 <b>먼저 닿는 사람이 발 갖다 대서 슈팅.</b> 누가 차는지 정해두지 않는다. 3번은 뒤에서 흘러나오는 공 대비.',
-         move:{n1:[8,2.6],n2:[9.8,3]}, ball:[10.2,0.4], lines:[[[8.8,2.8],10.2,0.4,'shot']]},
+         move:{n1:[8,2.6],n2:[9.8,3]}, ball:[10.2,0.4], kick:{by:'n1'}, lines:[[[8.8,2.8],10.2,0.4,'shot']]},
       ],
       notes:['왼쪽 코너·킥인은 2번 슈팅 각이 안 나오니까 무조건 두더지. 가로로 한 줄, 킥인 쪽부터 1·2·3번.','1번이 스크린 걸고 니어로 튀어나가고, 2번도 같이 골대 앞으로. 3번은 뒤에서 커버. 킥인 차는 사람은 차고 나서 조금 내려올 생각만.','킥인은 낮고 빠르게 골문 앞으로. 1·2번 중 먼저 닿는 사람이 발 갖다 대서 슈팅.'] },
 
@@ -558,6 +559,11 @@
   const tabs=$('tabs'), seg=$('seg'), box=$('pitchBox');
   const tgt=m=>Array.isArray(m)?m:m.to;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const unit=(a,b)=>{const d=dist(a,b)||1;return [(b[0]-a[0])/d,(b[1]-a[1])/d];};
+  const dirOf=y=>[Math.sin(y),Math.cos(y)]; // 보는 방향(yaw) → 코트 위 방향
+  const lerpAng=(a,b,t)=>{const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t;};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SPEEDS=[0.5,1,1.5,2]; let speed=1;
   try{const v=parseFloat(localStorage.getItem('f2f-speed'));if(SPEEDS.includes(v))speed=v;}catch(e){}
@@ -569,7 +575,8 @@
     const p={};for(const id in scene.start)p[id]=scene.start[id].slice();let b=scene.ball.slice();
     const steps=stepsOf(scene);
     for(let i=0;i<=k;i++){const st=steps[i];if(!st)break;if(st.move)for(const id in st.move)p[id]=tgt(st.move[id]).slice();if(st.ball)b=st.ball.slice();}
-    return {p,b};
+    const BA=ballActs(scene);
+    return {p,b,own:(k<0?BA.own0:BA.owns[Math.min(k,BA.owns.length-1)])||null};
   }
   // 선: ['id','id','종류'] 또는 ['id'|[x,y], x, y, '종류']
   function resolveLines(step,to){
@@ -588,64 +595,141 @@
                 shot:{c:'rgba(255,255,255,.95)',w:.3,arrow:1.05}};
   const arrowOf=type=>type==='shot'||type==='ghost'||type==='lane';
 
+  /* ---------- 공: 누가 차고 누가 받나 ----------
+     단계에 kick:{by,to,space,lead}가 있으면 그대로. 없으면 2D 판 데이터로:
+     - 차는 사람: 슛 선의 주인 → 공 가진 사람 → 공 바로 옆 사람 → 지나가다 줍는 사람
+     - 받는 사람: 공 도착점에 서 있는(뛰어 들어오는) 사람. 골레면 손으로 잡는다
+     - 공 가진 사람이 공 도착점까지 가면 드리블 */
+  function pathNear(a,m,pt){let best=Infinity;for(let i=0;i<=24;i++)best=Math.min(best,dist(pathAt(a,m,i/24),pt));return best;}
+  function ballActs(scene){
+    const steps=stepsOf(scene),gk=id=>{const pl=scene.players.find(p=>p.id===id);return !!pl&&isGK(pl);};
+    let P0={};for(const id in scene.start)P0[id]=scene.start[id].slice();
+    let b=scene.ball.slice(),own=null,bd=.8;
+    for(const id in P0){const d=dist(P0[id],b);if(d<bd){bd=d;own=id;}}
+    const own0=own,acts=[],owns=[];
+    steps.forEach(st=>{
+      const mv=st.move||{},P1={...P0};for(const id in mv)P1[id]=tgt(mv[id]);
+      let A=null;
+      if(st.ball){
+        const K=st.kick||{},sl=(st.lines||[]).find(l=>l[l.length-1]==='shot'),shot=!!sl&&(st.ball[1]<1.5||st.ball[1]>38.5);
+        let by=K.by||(shot&&typeof sl[0]==='string'?sl[0]:null)||own;
+        if(!by){let m=1.5;for(const id in P0){const d=dist(P0[id],b);if(d<m){m=d;by=id;}}}
+        if(!by){let m=1;for(const id in mv){const d=pathNear(P0[id],mv[id],b);if(d<m){m=d;by=id;}}}
+        if(by){
+          const carry=!shot&&!K.to&&!K.space&&!K.lead&&!!mv[by]&&dist(P1[by],st.ball)<2.1&&(by===own||pathNear(P0[by],mv[by],b)<1);
+          let kind=carry?'carry':shot?'shot':(own===by&&gk(by)?'throw':'pass'),to=null;
+          if(kind==='pass'||kind==='throw'){
+            if(K.to)to=K.to;else if(!K.space&&!K.lead){let m=2;for(const id in P1){if(id===by)continue;const d=dist(P1[id],st.ball);if(d<m){m=d;to=id;}}}}
+          A={kind,by,to,lead:K.lead||null,catch:!!to&&gk(to),pick:kind==='carry'&&by!==own};
+          own=kind==='carry'?by:to;
+        }
+      }
+      acts.push(A);owns.push(own);P0=P1;if(st.ball)b=st.ball.slice();
+    });
+    return {own0,acts,owns};
+  }
+
   /* ---------- 타임라인: 멈추지 않고 이어서 ----------
-     대본(segs) = 선수마다 '지금 어디서 어디로 가는 중인지' 한 구간.
-     화면 위치(act) = 대본을 부드럽게 따라감 → 출발·멈춤이 사람처럼 자연스러움. */
+     대본(segs) = 선수마다 '어디서 어디로' 구간 목록 (공 뒤로 다가가기 → 서서 차기 → 원래 가려던 곳).
+     화면 위치(act) = 대본을 부드럽게 따라감 → 출발·멈춤이 사람처럼 자연스러움.
+     공(BT) = 누가 갖고 있음 / 날아가는 중 / 바닥에 있음 / 주우러 오는 중 을 시간 순서로. */
   const NOW=()=>performance.now()/1000;
   const easeRun=t=>.55*t+.45*(.5-.5*Math.cos(Math.PI*t));
-  const easeOut=t=>1-(1-t)*(1-t);
   function pathAt(a,m,t){const b=tgt(m);if(m.via){const c=m.via,u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];}return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
   function pathLen(a,m){let L=0,q=a;for(let i=1;i<=12;i++){const r=pathAt(a,m,i/12);L+=Math.hypot(r[0]-q[0],r[1]-q[1]);q=r;}return L;}
   const RUN={us:4.1,them:3.9}; // m/s
-  let TEAM={}, GKS={}, PH={}, segs={}, bseg=null, act={}, vel={}, ab=null;
+  const FOOT=.5, HAND=.5, HAND_H=1.45; // 공 자리: 발 앞 / 골레 손
+  let TEAM={}, GKS={}, PH={}, segs={}, act={}, vel={}, face={}, FACE0={}, ab=null, abh=0, BT=[], ACTS=[];
   const abv=[0,0];
   let nextAt=Infinity, motionEnd=0, pending=null, curStatic={step:{},to:{}};
   function segAt(g,t){const u=clamp((t-g.t0)/g.dur,0,1);return pathAt(g.from,g.m,easeRun(u));}
-  function ballAt(t){
-    const g=bseg;
-    if(g.follow){ // 드리블: 선수 가는 길을 같이 감
-      const s=segs[g.follow],u=clamp((t-s.t0)/s.dur,0,1),e=easeRun(u),p=segAt(s,t);
-      return {b:[p[0]+g.o0[0]*(1-e)+g.o1[0]*e,p[1]+g.o0[1]*(1-e)+g.o1[1]*e],h:0,moving:u>0&&u<1};}
-    const u=clamp((t-g.t0)/g.dur,0,1),e=easeOut(u);
-    return {b:[g.from[0]+(g.to[0]-g.from[0])*e,g.from[1]+(g.to[1]-g.from[1])*e],h:g.arc*4*e*(1-e),moving:u>0&&u<1};
+  function posAt(id,t){const L=segs[id];let g=L[0];for(let i=1;i<L.length;i++)if(t>=L[i].t0)g=L[i];return segAt(g,t);}
+  const endOf=id=>{const L=segs[id],g=L[L.length-1];return g.t0+g.dur;};
+  const still=(p,t)=>[{from:p.slice(),m:p.slice(),t0:t,dur:.01}];
+  const defYaw=id=>FACE0[id]!=null?FACE0[id]:TEAM[id]==='them'?0:Math.PI; // 우리는 위(상대 골대), 상대는 아래
+  function footOf(id,t){const a=act[id]||posAt(id,t),f=dirOf(face[id]!=null?face[id]:defYaw(id)),r=GKS[id]?HAND:FOOT;return [a[0]+f[0]*r,a[1]+f[1]*r];}
+  function phaseAt(t){let i=0;for(let j=1;j<BT.length;j++)if(t>=BT[j].t0)i=j;return i;}
+  // 계획할 때: 공이 지금(날아가는 중이면 도착할 때) 어디 있고 누가 갖고 있나
+  function ballNow(t){
+    const i=phaseAt(t),p=BT[i];
+    if(p.k==='fly'&&t<p.t0+p.dur){const nx=BT[i+1];return {i:Math.min(i+1,BT.length-1),pos:p.to.slice(),own:nx&&nx.k==='own'?nx.id:null,avail:p.t0+p.dur};}
+    if(p.k==='own')return {i,pos:footOf(p.id,t),own:p.id,avail:t};
+    return {i,pos:p.at.slice(),own:null,avail:t};
   }
-  function freezeBall(t){const b=ballAt(t).b;bseg={from:b,to:b,t0:t,dur:1,arc:0};return b;}
-  function place(E,t){segs={};for(const id in E.p)segs[id]={from:E.p[id].slice(),m:E.p[id].slice(),t0:t,dur:1};bseg={from:E.b.slice(),to:E.b.slice(),t0:t,dur:1,arc:0};}
-  const near=(a,b,r)=>Math.hypot(a[0]-b[0],a[1]-b[1])<r;
+  function place(E,t){
+    segs={};for(const id in E.p)segs[id]=[{from:E.p[id].slice(),m:E.p[id].slice(),t0:t,dur:1}];
+    BT=[E.own?{k:'own',id:E.own,t0:t}:{k:'rest',at:E.b.slice(),t0:t}];ACTS=[];
+  }
 
-  // 한 단계 시작: 지금 있는 자리에서 다음 자리로
-  function runStep(st,t){
-    const sp=speed,moves=st.move||{},ids=Object.keys(moves).filter(id=>segs[id]);
-    const ballNow=freezeBall(t),from={};ids.forEach(id=>from[id]=segAt(segs[id],t));
+  // 한 단계 시작: 지금 있는 자리에서 다음 자리로. 공은 차는 사람 발에서 나가서 받는 사람 발에 붙는다
+  function runStep(st,A,t){
+    const sp=speed,moves=st.move||{},from={};
+    for(const id in segs)from[id]=posAt(id,t);
+    const bn=ballNow(t);BT=BT.slice(0,bn.i+1);ACTS=ACTS.filter(a=>a.t<=Math.max(t,bn.avail)+.01);
+    let T0=Math.max(0,(bn.avail-t)*sp); // 공이 아직 날아가는 중이면 도착하고 나서 (계획 시간 = 1x 기준 초)
     const plan={};let i=0;
-    ids.forEach(id=>{plan[id]={delay:TEAM[id]==='them'?.3:Math.min(i++*.12,.3),dur:Math.max(.7,pathLen(from[id],moves[id])/RUN[TEAM[id]])};}); // 상대는 반 박자 늦게 반응
-    let dribbler=null,holder=null,receiver=null,bPlan=null;
-    if(st.ball){
-      ids.forEach(id=>{const a=from[id],b=tgt(moves[id]);
-        if(near(a,ballNow,1.2)&&near(b,st.ball,2.1)){if(!dribbler)dribbler=id;}
-        else if(near(a,ballNow,1.2)){if(!holder)holder=id;}
-        else if(near(b,st.ball,3.5)){if(!receiver)receiver=id;}});
-      if(!dribbler){
-        const d=Math.hypot(st.ball[0]-ballNow[0],st.ball[1]-ballNow[1]);
-        const shot=(st.lines||[]).some(l=>l[l.length-1]==='shot')&&(st.ball[1]<1.5||st.ball[1]>38.5);
-        const dur=shot?clamp(d/17,.3,1.1):clamp(d/10,.4,1.8);
-        let delay=.35;
-        if(receiver){const r=plan[receiver];delay=Math.max(.35,r.delay+r.dur-dur-.2);} // 뛰어 들어오는 발 앞에 맞춰서
-        if(holder)plan[holder].delay=Math.max(plan[holder].delay,delay+.12); // 주고 나서 움직인다
-        bPlan={delay,dur,arc:shot?.25:(d>13?Math.min(1.6,d*.06):Math.min(.3,d*.02))};
-      }else plan[dribbler].delay=Math.min(plan[dribbler].delay,.1);
+    for(const id in moves){if(!segs[id])continue;plan[id]={delay:TEAM[id]==='them'?.3:Math.min(i++*.12,.3),dur:Math.max(.7,pathLen(from[id],moves[id])/RUN[TEAM[id]]),m:moves[id]};} // 상대는 반 박자 늦게
+    let kick=null,pick=null;
+    if(A&&A.kind==='carry'){ // 드리블: 공은 발 앞에 붙어서 같이 간다
+      const c=plan[A.by];if(c)c.delay=Math.min(c.delay,.1)+T0;
+      if(A.pick){pick={k:'pick',id:A.by,at:bn.pos,t0:t+T0/sp,max:Infinity};BT.push(pick);} // 굴러 있는 공을 지나가다 줍는다
+    }else if(A&&segs[A.by]){
+      const kb=A.by,throwing=A.kind==='throw',shot=A.kind==='shot';
+      let bp=bn.pos;
+      if(bn.own&&bn.avail<=t&&!throwing&&endOf(bn.own)>t){ // 공 가진 사람이 아직 움직이는 중: 멈춘 자리 발 앞에서
+        const e=endOf(bn.own),f=dirOf(face[bn.own]!=null?face[bn.own]:defYaw(bn.own)),q=posAt(bn.own,e);
+        bp=[q[0]+f[0]*FOOT,q[1]+f[1]*FOOT];T0=Math.max(T0,(e-t+.1)*sp);}
+      const rcv=A.to||A.lead,rEnd=rcv?(plan[rcv]?tgt(plan[rcv].m):from[rcv]):null;
+      const aim=shot?[clamp(st.ball[0],8.75,11.25),st.ball[1]<20?-.6:40.6]:(A.to?rEnd:st.ball.slice()); // 슛은 그물까지
+      const dir=unit(bp,aim),d=dist(bp,aim);
+      const f=shot?clamp(d/18,.25,1):throwing?clamp(d/13,.6,2.2):clamp(d/11,.35,2);
+      let K=from[kb].slice(),KM=K,app=0,after=null;
+      if(!throwing){K=[bp[0]-dir[0]*.55,bp[1]-dir[1]*.55];KM=K;const dA=dist(from[kb],K); // 공 뒤로 와서 찬다
+        if(dA>.3){const a=from[kb],ux=(K[0]-a[0])/dA,uy=(K[1]-a[1])/dA,s=clamp((bp[0]-a[0])*ux+(bp[1]-a[1])*uy,0,dA),c=[a[0]+ux*s,a[1]+uy*s]; // 가는 길에 공이 있으면 돌아서
+          if(dist(c,bp)<.55){const n=dist(c,bp)>.05?unit(bp,c):[-uy,ux];KM={to:K,via:[bp[0]+n[0]*1.2,bp[1]+n[1]*1.2]};}}
+        app=dA<.12?0:Math.max(.35,pathLen(from[kb],KM)/3.2);}
+      if(plan[kb]){const m=plan[kb].m;if(throwing||dist(tgt(m),bp)>=1.2)after=m;delete plan[kb];} // 공 쪽으로 가는 움직임이면 그게 다가가기, 아니면 주고 나서 움직인다
+      const wind=(throwing?.5:shot?.32:.28)+(app>0?.12:0); // 다가갔으면 한 번 멈췄다가
+      let tK=T0+app+wind;
+      if(rcv&&plan[rcv]){const r=plan[rcv],tA=r.delay+r.dur-.08;if(tA-f>=tK)tK=tA-f;else r.delay+=tK+f-tA;} // 뛰어 들어오는 발 앞에 맞춰서
+      const tk=t+tK/sp,L=[];
+      if(T0>0)L.push({from:from[kb],m:from[kb].slice(),t0:t,dur:T0/sp});
+      L.push({from:from[kb],m:KM,t0:t+T0/sp,dur:Math.max(app,.01)/sp});
+      L.push({from:K,m:K.slice(),t0:t+(T0+app)/sp,dur:(tK-T0-app+.25)/sp});
+      if(after)L.push({from:K,m:after,t0:tk+.15/sp,dur:Math.max(.7,pathLen(K,after)/RUN[TEAM[kb]])/sp});
+      segs[kb]=L;
+      kick={kb,throwing,shot,bp,K,aim,dir,d,f,tk};
     }
-    let end=t;
-    ids.forEach(id=>{const p=plan[id],t0=t+p.delay/sp,dur=p.dur/sp;segs[id]={from:from[id],m:moves[id],t0,dur};end=Math.max(end,t0+dur);});
-    if(dribbler){const a=from[dribbler],b=tgt(moves[dribbler]);bseg={follow:dribbler,o0:[ballNow[0]-a[0],ballNow[1]-a[1]],o1:[st.ball[0]-b[0],st.ball[1]-b[1]]};}
-    else if(bPlan){const t0=t+bPlan.delay/sp,dur=bPlan.dur/sp;bseg={from:ballNow,to:st.ball.slice(),t0,dur,arc:bPlan.arc};end=Math.max(end,t0+dur);}
+    for(const id in plan){const p=plan[id];segs[id]=[{from:from[id],m:p.m,t0:t+p.delay/sp,dur:p.dur/sp}];}
+    let end=t;for(const id in segs)end=Math.max(end,endOf(id));
+    if(pick)pick.max=endOf(A.by)+.3;
+    if(kick){
+      const {kb,throwing,shot,bp,K,dir,d,f,tk}=kick,ta=tk+f/sp,rc=A.to&&segs[A.to]?A.to:null;
+      if(!throwing)BT.push({k:'rest',at:bp.slice(),t0:t+T0/sp}); // 차기 전엔 공은 제자리 (발 앞에 붙어 돌지 않게)
+      let to=kick.aim.slice(),h1=0;
+      if(rc){const R=posAt(rc,ta),R2=posAt(rc,ta+.06),fd=dist(R,R2)>.06?unit(R,R2):unit(R,bp),r=A.catch?HAND:FOOT;to=[R[0]+fd[0]*r,R[1]+fd[1]*r];h1=A.catch?HAND_H:0;}
+      const from0=throwing?[K[0]-dir[0]*.1,K[1]-dir[1]*.1]:bp;
+      const arc=throwing?Math.min(2.4,d*.07):shot?.3:(d>20?Math.min(2,d*.06):0);
+      BT.push({k:'fly',t0:tk,dur:f/sp,from:from0,to,h0:throwing?2.25:0,h1,arc,rcv:rc});
+      BT.push(rc?{k:'own',id:rc,t0:ta}:{k:'rest',at:to.slice(),t0:ta});
+      ACTS.push({id:kb,type:throwing?'throw':shot?'shot':'kick',t:tk,yaw:Math.atan2(dir[0],dir[1])});
+      if(rc)ACTS.push({id:rc,type:A.catch?'catch':'trap',t:ta});
+      end=Math.max(end,ta);
+    }
     return {end,from};
   }
-  // 그 단계 자리로 걸어서 돌아가기 (순간이동 없음)
+  // 그 단계 자리로 걸어서 돌아가기 (순간이동 없음). 공은 굴려서 그 단계 주인 발 앞으로
   function walkTo(E,t){
     const sp=speed;let end=t;
-    for(const id in E.p){if(!segs[id])continue;const from=segAt(segs[id],t),to=E.p[id];const d=Math.hypot(to[0]-from[0],to[1]-from[1]);if(d<.05)continue;const dur=Math.max(.6,d/5.2)/sp;segs[id]={from,m:to.slice(),t0:t,dur};end=Math.max(end,t+dur);}
-    const fb=freezeBall(t),d=Math.hypot(E.b[0]-fb[0],E.b[1]-fb[1]);if(d>.05){const dur=Math.max(.6,d/6)/sp;bseg={from:fb,to:E.b.slice(),t0:t,dur,arc:0};end=Math.max(end,t+dur);}
+    for(const id in E.p){if(!segs[id])continue;const from=posAt(id,t),to=E.p[id],d=dist(from,to);
+      if(d<.05){segs[id]=still(from,t);continue;}
+      const dur=Math.max(.6,d/5.2)/sp;segs[id]=[{from,m:to.slice(),t0:t,dur}];end=Math.max(end,t+dur);}
+    ACTS=ACTS.filter(a=>a.t<=t);
+    const own=E.own&&segs[E.own]?E.own:null;let tg=E.b.slice(),h1=0;
+    if(own){const q=E.p[own],f=dist(q,E.b)>.1?unit(q,E.b):dirOf(defYaw(own)),r=GKS[own]?HAND:FOOT;tg=[q[0]+f[0]*r,q[1]+f[1]*r];h1=GKS[own]?HAND_H:0;}
+    const cur=ab?ab.slice():tg.slice(),dd=dist(cur,tg);
+    if(dd<.05&&!own)BT=[{k:'rest',at:tg,t0:t}];
+    else{const dur=Math.max(.6,dd/6)/sp;BT=[{k:'fly',t0:t,dur,from:cur,to:tg,h0:abh,h1,arc:0,rcv:own},own?{k:'own',id:own,t0:t+dur}:{k:'rest',at:tg,t0:t+dur}];end=Math.max(end,t+dur);}
     return end;
   }
   function damp2(c,v,tg,st,maxSp,dt){
@@ -655,25 +739,43 @@
     v[0]=(v[0]-om*kx)*ex;v[1]=(v[1]-om*ky)*ex;c[0]=tx+(cx+kx)*ex;c[1]=ty+(cy+ky)*ex;
   }
   function tick(dt,t){
-    const B=ballAt(t);
+    let pi=phaseAt(t),P=BT[pi];
+    if(P.k==='pick'&&act[P.id]&&(dist(footOf(P.id,t),P.at)<.6||t>P.max)){BT.splice(pi+1,0,{k:'own',id:P.id,t0:t});pi++;P=BT[pi];} // 발이 공에 닿으면 줍기
+    const own=P.k==='own'?P.id:null,bRef=ab||P.at||[10,20];
     for(const id in segs){
-      const g=segs[id],p=segAt(g,t),busy=t>=g.t0-.05&&t<=g.t0+g.dur+.15,ph=PH[id]||[0,0];
+      const L=segs[id],p=posAt(id,t),busy=t>=L[0].t0-.05&&t<=endOf(id)+.15,ph=PH[id]||[0,0];
       let ix=0,iy=0;
       if(!reduce&&!busy){ // 서 있을 때도 제자리에서 조금씩 (멈춘 그림처럼 안 보이게)
-        if(GKS[id]){ix=clamp((B.b[0]-10)*.05,-.45,.45)+Math.sin(t*1.6+ph[0])*.06;iy=Math.cos(t*.9+ph[1])*.04;}
-        else{ix=Math.sin(t*1.1+ph[0])*.13+Math.sin(t*.47+ph[1])*.08;iy=Math.cos(t*.8+ph[1])*.08;}}
+        if(GKS[id]&&id!==own){ix=clamp((bRef[0]-10)*.05,-.45,.45)+Math.sin(t*1.6+ph[0])*.06;iy=Math.cos(t*.9+ph[1])*.04;}
+        else{const k=id===own?.5:1;ix=(Math.sin(t*1.1+ph[0])*.13+Math.sin(t*.47+ph[1])*.08)*k;iy=Math.cos(t*.8+ph[1])*.08*k;}}
       const target=[p[0]+ix,p[1]+iy];
       if(!act[id]){act[id]=target.slice();vel[id]=[0,0];}
-      damp2(act[id],vel[id],target,(TEAM[id]==='them'?.3:.22)/speed,7.5*speed,dt);
+      for(let r=dt;r>1e-4;r-=.034)damp2(act[id],vel[id],target,(TEAM[id]==='them'?.3:.22)/speed,7.5*speed,Math.min(r,.034)); // 화면이 잠깐 멈췄다 풀려도 따라잡게
     }
-    let bt=B.b;
-    if(!B.moving){ // 공 가진 사람 발 앞에
-      let best=null,bd=.8;for(const id in act){const a=act[id],d=Math.hypot(a[0]-B.b[0],a[1]-B.b[1]);if(d<bd){bd=d;best=id;}}
-      if(best){const a=act[best];bt=[a[0],a[1]+(TEAM[best]==='us'?-.38:.38)];}
+    // 보는 방향: 찰 때는 찰 쪽, 뛸 때는 가는 쪽, 공 가진 사람은 그대로, 나머지는 공 쪽
+    for(const id in act){
+      const v=vel[id],spd=Math.hypot(v[0],v[1]);let want=null,rate=3.5,k=null;
+      for(const a of ACTS)if(a.id===id&&a.yaw!=null&&t>a.t-.65&&t<a.t+.3){k=a;break;}
+      if(k){want=k.yaw;rate=12;}
+      else if(spd>1.1){want=Math.atan2(v[0],v[1]);rate=9;}
+      else if(id!==own&&ab){const dx=ab[0]-act[id][0],dy=ab[1]-act[id][1];if(dx*dx+dy*dy>.09)want=Math.atan2(dx,dy);}
+      if(face[id]==null)face[id]=FACE0[id]!=null?FACE0[id]:want!=null?want:defYaw(id);
+      else if(want!=null)face[id]=lerpAng(face[id],want,Math.min(1,dt*rate));
     }
-    if(!ab)ab=bt.slice();
-    damp2(ab,abv,bt,.045/speed,40*speed,dt);
-    return {p:act,v:vel,b:ab,h:B.h,bv:abv};
+    // 공
+    let bt,h=0;
+    if(P.k==='own'){bt=footOf(P.id,t);
+      if(GKS[P.id]){h=HAND_H;const a=ACTS.find(a=>a.id===P.id&&a.type==='throw'&&t>a.t-.55&&t<=a.t);
+        if(a){const k=ss((t-a.t+.5)/.45),f=dirOf(face[P.id]);bt=[bt[0]-f[0]*.6*k,bt[1]-f[1]*.6*k];h+=.8*k;}}} // 머리 위로 들어 올렸다가 던진다
+    else if(P.k==='fly'){const u=clamp((t-P.t0)/P.dur,0,1),e=u*(1.3-.3*u);let to=P.to;
+      if(P.rcv&&act[P.rcv]){const q=posAt(P.rcv,t),w=ss(u);to=[to[0]+(act[P.rcv][0]-q[0])*w,to[1]+(act[P.rcv][1]-q[1])*w];} // 받는 사람 실제 발로
+      bt=[P.from[0]+(to[0]-P.from[0])*e,P.from[1]+(to[1]-P.from[1])*e];h=P.h0*(1-u)+P.h1*u+P.arc*4*u*(1-u);}
+    else bt=P.at;
+    if(!ab){ab=bt.slice();abh=h;}
+    if(P.k==='fly'){abv[0]=(bt[0]-ab[0])/dt;abv[1]=(bt[1]-ab[1])/dt;ab[0]=bt[0];ab[1]=bt[1];abh=h;}
+    else{for(let r=dt;r>1e-4;r-=.034)damp2(ab,abv,bt,.06/speed,40*speed,Math.min(r,.034));abh+=(h-abh)*Math.min(1,dt*18);}
+    if(ACTS.length>24)ACTS=ACTS.filter(a=>a.t>t-3);
+    return {p:act,v:vel,b:ab,h:abh,bv:abv,face,acts:ACTS,hold:own&&GKS[own]?own:null};
   }
 
   /* ---------- 2D 판 (위에서 보기 · 3D가 안 될 때) ---------- */
@@ -737,7 +839,7 @@
     function update(S,dt,t){
       if(!W){fit();if(!W)return;}
       for(const id in nodes){const p=S.p[id];if(!p)continue;nodes[id].style.transform=`translate3d(${(p[0]+1.5)*W/23-pw/2}px,${(p[1]+2.4)*H/44.8-pw/2}px,0)`;}
-      if(ballNode)ballNode.style.transform=`translate3d(${(S.b[0]+1.5)*W/23-bw/2}px,${(S.b[1]+2.4)*H/44.8-bw/2}px,0) scale(${1+S.h*.35})`;
+      if(ballNode)ballNode.style.transform=`translate3d(${(S.b[0]+1.5)*W/23-bw/2}px,${(S.b[1]+2.4)*H/44.8-bw/2}px,0) scale(${1+S.h*.22})`;
       if(!faded&&t>trailEnd){faded=true;svg.querySelectorAll('.trail').forEach(n=>n.setAttribute('opacity','.4'));}
     }
     window.addEventListener('resize',fit);
@@ -868,7 +970,7 @@
     // 공
     const bc=document.createElement('canvas');bc.width=128;bc.height=64;const bg=bc.getContext('2d');bg.fillStyle='#fff';bg.fillRect(0,0,128,64);bg.fillStyle='#1b1b1b';
     [[16,16],[48,40],[80,14],[112,38],[30,52],[96,56]].forEach(([x,y])=>{bg.beginPath();for(let i=0;i<5;i++){const a=i/5*Math.PI*2;bg.lineTo(x+Math.cos(a)*8,y+Math.sin(a)*8);}bg.fill();});
-    const ball=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),new THREE.MeshStandardMaterial({map:tex(bc),roughness:.5}));ball.castShadow=true;scene.add(ball);
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.26,20,14),new THREE.MeshStandardMaterial({map:tex(bc),roughness:.5}));ball.castShadow=true;scene.add(ball);
 
     // 바닥에 그리는 것들 (구역, 선, 이동 경로)
     const staticG=new THREE.Group(),trailG=new THREE.Group();scene.add(staticG);scene.add(trailG);
@@ -948,8 +1050,10 @@
       clearGroup(staticG);clearTrails();
     }
     function focus(F){area=areaOf(F.pts,F.gks);if(!sized)resize();if(sized){camT=fitCam(area);if(!cam)cam={...camT};setCam(cam);}}
-    const lerpAng=(a,b,t)=>{const d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*t;};
-    const axis=new THREE.Vector3();
+    const axis=new THREE.Vector3(),mix=(a,b,w)=>a+(b-a)*w;
+    // 차기: 뒤로 뺐다가 공 지나 앞으로 / 던지기: 머리 위로 들었다가 앞으로
+    const kickTh=x=>x<-.1?.95*ss((x+.42)/.32):x<.1?.95-2.2*ss((x+.1)/.2):-1.25*(1-ss((x-.1)/.4));
+    const throwTh=x=>x<-.05?-1.15-2.15*ss((x+.55)/.5):x<.12?-3.3+1.8*ss((x+.05)/.17):-1.5*(1-ss((x-.12)/.38));
     function update(S,dt,t){
       if(!wrap.offsetParent||!onScreen||!sized)return;
       if(cam&&camT){const k=1-Math.exp(-dt*2.4);cam.lx+=(camT.lx-cam.lx)*k;cam.lz+=(camT.lz-cam.lz)*k;cam.d+=(camT.d-cam.d)*k;setCam(cam);}
@@ -958,18 +1062,22 @@
         const h=H[id],p=S.p[id];if(!p)continue;const v=S.v[id]||[0,0],sp=Math.hypot(v[0],v[1]);
         h.root.position.set(X(p[0]),0,Z(p[1]));
         h.amp+=(Math.min(1,sp/4.2)-h.amp)*Math.min(1,dt*8);h.ph+=dt*(5+sp*1.6);
-        let target=h.yaw;
-        if(sp>1.1)target=Math.atan2(v[0],v[1]);
-        else{const dx=bx-h.root.position.x,dz=bz-h.root.position.z;if(dx*dx+dz*dz>.09)target=Math.atan2(dx,dz);}
-        if(!h.init){h.yaw=target;h.init=true;}else h.yaw=lerpAng(h.yaw,target,Math.min(1,dt*(sp>1.1?9:3.5)));
-        h.root.rotation.y=h.yaw;
+        if(S.face[id]!=null)h.root.rotation.y=S.face[id];
         const s=Math.sin(h.ph),a=h.amp;
-        h.legs[0].rotation.x=s*.95*a;h.legs[1].rotation.x=-s*.95*a;
-        h.arms[0].rotation.x=-s*.8*a;h.arms[1].rotation.x=s*.8*a;
-        h.hip.position.y=.9+Math.abs(s)*.05*a;h.torso.rotation.x=.18*a;
+        let l0=s*.95*a,l1=-s*.95*a,a0=-s*.8*a,a1=s*.8*a,tor=.18*a;
+        if(S.hold===id){a0=a1=-1.15;} // 골레가 공을 들고 있음
+        for(const k of S.acts){if(k.id!==id)continue;const x=t-k.t;
+          if((k.type==='kick'||k.type==='shot')&&x>-.42&&x<.5){const w=Math.min(ss((x+.42)/.12),ss((.5-x)/.12)),g=k.type==='shot'?1.2:1; // 오른발(legs[0])로 찬다
+            l0=mix(l0,kickTh(x)*g,w);l1=mix(l1,-.12,w);a0=mix(a0,.55,w);a1=mix(a1,-.75,w);tor=mix(tor,x<0?-.1:.15,w);}
+          else if(k.type==='throw'&&x>-.55&&x<.5){a0=a1=throwTh(x);tor=x<-.05?-.25*ss((x+.55)/.5):mix(-.25,.2,ss((x+.05)/.3));}
+          else if(k.type==='catch'&&x>-.4&&x<0){const w=ss((x+.4)/.3);a0=mix(a0,-1.25,w);a1=mix(a1,-1.25,w);}
+          else if(k.type==='trap'&&x>-.2&&x<.3){l0=mix(l0,-.55,Math.sin(clamp((x+.2)/.5,0,1)*Math.PI));} // 발 갖다 대서 받기
+        }
+        h.legs[0].rotation.x=l0;h.legs[1].rotation.x=l1;h.arms[0].rotation.x=a0;h.arms[1].rotation.x=a1;
+        h.hip.position.y=.9+Math.abs(s)*.05*a;h.torso.rotation.x=tor;
       }
-      ball.position.set(bx,.2+S.h*1.6,bz);
-      const bs=Math.hypot(S.bv[0],S.bv[1]);if(bs>.05){axis.set(S.bv[1],0,-S.bv[0]).normalize();ball.rotateOnWorldAxis(axis,bs*dt/.2);}
+      ball.position.set(bx,.26+S.h,bz);
+      const bs=Math.hypot(S.bv[0],S.bv[1]);if(bs>.05){axis.set(S.bv[1],0,-S.bv[0]).normalize();ball.rotateOnWorldAxis(axis,bs*dt/.26);}
       const f=t>trailEnd?.42:1;trailMats.forEach(m=>{const o=m.userData.base*f;m.opacity+=(o-m.opacity)*Math.min(1,dt*4);});
       renderer.render(scene,camera);
     }
@@ -1004,8 +1112,10 @@
     const opts=$('opts');opts.innerHTML='';opts.hidden=!s.options;
     if(s.options)s.options.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o.label;b.setAttribute('aria-pressed',j===optIdx);b.onclick=()=>{if(optIdx===j)return;optIdx=j;switchOption();};opts.appendChild(b);});
     TEAM={};GKS={};PH={};s.players.forEach((pl,j)=>{TEAM[pl.id]=pl.team;GKS[pl.id]=isGK(pl);PH[pl.id]=[j*1.7,j*2.3+1];});
-    act={};vel={};ab=null;abv[0]=abv[1]=0;
-    const t=NOW(),E=endState(s,-1);place(E,t);motionEnd=t;nextAt=Infinity;
+    act={};vel={};face={};ab=null;abh=0;abv[0]=abv[1]=0;
+    const t=NOW(),E=endState(s,-1);
+    FACE0={};if(E.own){const BA=ballActs(s),k=BA.acts.findIndex(a=>a&&a.by===E.own);if(k>=0){const A=BA.acts[k],aim=A.to?endState(s,k).p[A.to]:stepsOf(s)[k].ball;FACE0[E.own]=Math.atan2(aim[0]-E.p[E.own][0],aim[1]-E.p[E.own][1]);}} // 처음 공 가진 사람은 처음 줄 곳을 보고 선다
+    place(E,t);motionEnd=t;nextAt=Infinity;
     view.loadScene(s);buildSeg();stepIdx=-1;showCaption(-1);setStaticCur({},E.p);view.clearTrails();focusOn(-1);
     try{history.replaceState(null,'','#'+s.key);}catch(e){}
   }
@@ -1033,8 +1143,8 @@
   function startStep(k){
     const s=SCENES[sceneIdx],st=stepsOf(s)[k];if(!st)return;
     const t=NOW();pending=null;stepIdx=k;showCaption(k);
-    const E=endState(s,k),bFrom=ballAt(t).b,moving=!!(st.move||st.ball);
-    const r=moving?runStep(st,t):{end:t,from:{}};
+    const E=endState(s,k),bFrom=ab?ab.slice():E.b,moving=!!(st.move||st.ball);
+    const r=moving?runStep(st,ballActs(s).acts[k],t):{end:t,from:{}};
     setStaticCur(st,E.p);view.setTrails(r.from,st.move||{},bFrom,st.ball?E.b:null,r.end);focusOn(k);
     motionEnd=r.end;nextAt=r.end+(moving?HOLD_MOVE:HOLD_STILL)/speed;
   }
@@ -1076,7 +1186,7 @@
 
   let lastNow=performance.now();
   function frame(now){
-    const dt=Math.min(.05,Math.max(.001,(now-lastNow)/1000));lastNow=now;const t=now/1000;
+    const dt=Math.min(.5,Math.max(.001,(now-lastNow)/1000));lastNow=now;const t=now/1000;
     if(pending&&t>=pending.at){const f=pending.fn;pending=null;f();}
     if(playing&&t>=nextAt)advance();
     view.update(tick(dt,t),dt,t);
