@@ -347,7 +347,7 @@
       ],
       notes:['가로로 한 줄, 킥인 쪽부터 1·2·3번. 1번이 트리거로 자기 앞 상대를 스크린. 1번과 킥인 차는 사람이 보고 A/B 판단.','2번은 A든 B든 똑같이 뒤로 나와서 슈팅각을 잡는다.','A: 1번이 니어로 튀어나가고, 3번은 2번 맨투맨 스크린 들어갔다가 킥인이 1번 쪽으로 가면 같이 공으로. 먼저 발 닿는 사람이 발만 갖다 댄다.','B: 킥인 → 뒤로 나온 2번 슈팅. 3번은 2번 붙은 상대를 스크린.'] },
 
-    { key:'our-kickoff', updated:'2026-09-12', group:'세트피스', tab:'킥오프', title:'킥오프: 유진 1대1',
+    { key:'our-kickoff', updated:'2026-12-22', group:'세트피스', tab:'킥오프', title:'킥오프: 유진 1대1',
       players:[P('gk',US,'골레'),P('fx',US,'픽소'),P('al',US,'아라'),P('yj',US,'유진'),P('mj',US,'민지'),P('t1',THEM,''),P('t2',THEM,''),P('t3',THEM,''),P('t4',THEM,''),P('tg',THEM,'골레')],
       start:{gk:[10,38.6],fx:[10,32],al:[16,25],yj:[8.6,21.8],mj:[11.2,20.6], t1:[10,16.4],t2:[4.5,12],t3:[15.5,12],t4:[10,6],tg:[10,1.4]},
       ball:[10,20],
@@ -356,7 +356,7 @@
         {title:'민지 → 유진', text:'민지가 유진에게 준다. 유진 혼자 1대1.',
          ball:[8.6,21.8]},
         {title:'유진은 바로 치고 나가고, 민지는 주자마자 반대편 파포스트로', text:'유진은 바로 치고 나간다. 상대 피보가 쫓아와도 못 따라오고 상대 아라도 관여 못 함. <b>상대 픽소랑 1대1.</b> 동시에 민지는 <b>주자마자 반대편 파포스트로.</b> 상대 픽소 입장에선 유진을 막으러 나갈지, 민지를 볼지 애매해진다.',
-         ball:[5.4,8.6], move:{yj:[5.8,10],mj:[14.6,5.4],t1:[8.6,17.6]}},
+         ball:[5.4,8.6], move:{yj:[5.8,10],mj:[14.6,5.4],t1:{to:[7.2,14.4],via:[9.2,19]}}},
       ],
       options:[
         {key:'A', label:'A · 픽소가 유진에게 나옴', steps:[
@@ -471,7 +471,7 @@
       ],
       notes:['연습한 빌드업이 그대로 나오진 않는다. 지킬 건 하나, 공 가진 사람을 혼자 두지 않기. 상대는 맨투맨으로 붙어 있다고 생각한다.','받을 각 3개: 픽소, 피보, 반대쪽 아라(안으로 들어오면서).','2대1이 기본. 주고 나면 서 있지 말고 빠져서 수비를 끌고 간다. 그래야 받은 사람이 편해진다.','빠질 때 오른쪽 아라도 도와주러 들어온다. 공 가진 사람은 왼쪽·오른쪽 두 옵션을 다 보고, 수비가 왼쪽을 너무 잘 따라가면 오른쪽으로.','왼쪽 아라에게 주면 오른쪽 아라는 파포스트로 뛴다.','언제 파고들지 같은 건 각자 센스. 틀만 지키면 된다.'] },
 
-    { key:'buildup-pivo', updated:'2026-11-04', group:'공격 전개', tab:'아라 → 픽소 전개', title:'3-1 빌드업: 아라 → 픽소 → 피보 흘려주기 세 가지',
+    { key:'buildup-pivo', updated:'2026-12-22', group:'공격 전개', tab:'아라 → 픽소 전개', title:'3-1 빌드업: 아라 → 픽소 → 피보 흘려주기 세 가지',
       players:[P('gk',US,'골레'),P('al',US,'아라'),P('fx',US,'픽소'),P('ar',US,'아라'),P('pv',US,'피보'),P('t1',THEM,''),P('t2',THEM,''),P('t3',THEM,''),P('t4',THEM,''),P('tg',THEM,'골레')],
       start:{gk:[10,38.6],al:[2.5,30],fx:[10,30],ar:[17.5,30],pv:[10,13], t1:[5.5,25],t2:[15,24],t3:[10,24],t4:[10,10.3],tg:[10,1.4]},
       ball:[2.5,30],
@@ -513,7 +513,7 @@
           {title:'왼쪽 아라 원터치 → 피보', text:'왼쪽 아라는 받자마자 <b>원터치로 피보에게.</b> 피보는 상대 픽소를 등지고 있다. 픽소는 라인 따라 계속 올라가고, 오른쪽 아라도 계속 올라간다.',
            ball:[10,13.5], move:{fx:[1.8,14],ar:[14.5,10.5],t2:[14,13],t1:[3.5,17]}},
           {title:'피보는 픽소 가는 길 앞으로 흘려준다. 왼쪽 아라는 픽소 자리 커버', text:'픽소는 피보 쪽으로 틀지 않고 <b>라인 따라 주욱 올라간다.</b> 피보는 등진 채로 버티다가 <b>픽소가 지나치지 않을 곳, 가는 길 앞으로 흘려준다.</b> 이때 <b>왼쪽 아라는 픽소 자리를 커버하러 가운데로 내려온다.</b>',
-           ball:[3.4,9.6], move:{fx:[3.2,10],al:[10,30],ar:[12.8,3.8],t1:[5.5,25],t2:[13.6,7.4]}},
+           ball:[3.4,9.6], move:{fx:[3.2,10],al:[10,30],ar:[12.8,3.8],t1:[4,12.6],t2:[13.6,7.4]}},
           {title:'픽소 슈팅. 오른쪽 아라는 파포에서 줍는다', text:'흘러나온 공을 <b>픽소가 바로 슈팅.</b> 오른쪽 아라는 <b>파포스트에서 튕겨 나오는 공을 줍는다.</b>',
            ball:[9.6,0.4], lines:[['fx',9.6,0.4,'shot']]},
         ]},
@@ -709,7 +709,8 @@
       const first=Object.values(lead).reduce((m,l)=>Math.min(m,l.t0),Infinity),kt=kick&&TEAM[kick.kb]===atk?kick.tk:null;
       if(first<Infinity||kt!=null)movers.forEach(id=>{
         if(TEAM[id]===atk||(kick&&id===kick.kb)||id===A?.to||segs[id].length!==1)return;
-        let mk=null,bd=Infinity;for(const q in from)if(TEAM[q]===atk){const d=dist(from[id],from[q]);if(d<bd){bd=d;mk=q;}}
+        let mk=null,bd=Infinity,bs=Infinity;const me=tgt(moves[id]); // 내 사람 = 출발할 때 가깝고 도착했을 때도 붙어 있는 사람
+        for(const q in from)if(TEAM[q]===atk){const d=dist(from[id],from[q]),sc=d+dist(me,moves[q]?tgt(moves[q]):from[q]);if(sc<bs){bs=sc;bd=d;mk=q;}}
         const g=segs[id][0];let need=g.t0,endMin=0;
         if(mk&&lead[mk]&&bd<7){const L=lead[mk];need=L.t0+Math.min(1.1/sp,Math.max(.65/sp,(L.end-L.t0)*.4));endMin=L.end+.35/sp;} // 내 사람이 먼저 가고 나서 따라간다 (눈에 보이게)
         else{if(first<Infinity)need=first+.55/sp;if(kt!=null)need=Math.max(need,kt+.35/sp);} // 내 사람이 안 움직이면 공(패스)을 보고 반응
