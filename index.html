@@ -595,6 +595,15 @@
   function addTeam(data){
     if(!data||!Array.isArray(data.scenes))return;
     data.scenes.slice(0,60).forEach(t=>{let sc=null;try{sc=cleanTeam(t);}catch(e){}if(!sc)return;const i=SCENES.findIndex(x=>x.key===sc.key);if(i>=0)SCENES[i]=sc;else SCENES.push(sc);});
+    if(Array.isArray(data.hidden)){const H=new Set(data.hidden.filter(k=>typeof k==='string'));for(let i=SCENES.length-1;i>=0;i--)if(H.has(SCENES[i].key)&&SCENES.length>1)SCENES.splice(i,1);} // 숨긴 장면
+  }
+  // 그리기 페이지의 '전술판으로 보기': #p=<장면> (올리지 않고 이 기기에서만 재생)
+  async function readPreview(){
+    const h=location.hash;if(!h.startsWith('#p='))return null;
+    try{const c=h.slice(3),b=Uint8Array.from(atob(c.slice(1).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+      const txt=c[0]==='z'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);
+      const sc=cleanTeam(Object.assign(JSON.parse(txt),{key:'preview'}));if(!sc)return null;
+      sc.tab='미리보기';sc.preview=true;delete sc.temp;delete sc.team;return sc;}catch(e){console.warn('미리보기를 못 읽음',e);return null;}
   }
 
   /* ---------- 공통 ---------- */
@@ -1185,7 +1194,7 @@
     stopPlay();pending=null;sceneIdx=i;const s=SCENES[i];optIdx=0;
     showGroup(s.group);lastInGroup[s.group]=i;
     tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',+t.dataset.i===i));
-    $('sceneTitle').textContent=s.title;$('sceneUpd').textContent='업데이트 '+s.updated.replace(/-/g,'.')+(s.by?' · '+s.by:'');
+    $('sceneTitle').textContent=s.title;$('sceneUpd').textContent=s.preview?'미리보기 · 아직 안 올림':'업데이트 '+s.updated.replace(/-/g,'.')+(s.by?' · '+s.by:'');
     const opts=$('opts');opts.innerHTML='';opts.hidden=!s.options;
     if(s.options)s.options.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o.label;b.setAttribute('aria-pressed',j===optIdx);b.onclick=()=>{if(optIdx===j)return;optIdx=j;switchOption();};opts.appendChild(b);});
     TEAM={};GKS={};PH={};s.players.forEach((pl,j)=>{TEAM[pl.id]=pl.team;GKS[pl.id]=isGK(pl);PH[pl.id]=[j*1.7,j*2.3+1];});
@@ -1194,7 +1203,7 @@
     FACE0={};if(E.own){const BA=ballActs(s),k=BA.acts.findIndex(a=>a&&a.by===E.own);if(k>=0){const A=BA.acts[k],aim=A.to?endState(s,k).p[A.to]:stepsOf(s)[k].ball;FACE0[E.own]=Math.atan2(aim[0]-E.p[E.own][0],aim[1]-E.p[E.own][1]);}} // 처음 공 가진 사람은 처음 줄 곳을 보고 선다
     place(E,t);motionEnd=t;nextAt=Infinity;
     view.loadScene(s);buildSeg();stepIdx=-1;showCaption(-1);setStaticCur({},E.p);view.clearTrails();focusOn(-1);
-    try{history.replaceState(null,'','#'+s.key);}catch(e){}
+    if(!s.preview)try{history.replaceState(null,'','#'+s.key);}catch(e){}
   }
   function buildSeg(){
     const s=SCENES[sceneIdx],steps=stepsOf(s);seg.innerHTML='';
@@ -1278,14 +1287,14 @@
     v.loadScene(SCENES[sceneIdx]);v.setStatic(curStatic.step,curStatic.to);v.clearTrails();if(curFocus)v.focus(curFocus);
     vt.textContent=v===R3?'2D':'3D';vt.setAttribute('aria-label',v===R3?'위에서 보기(2D)로 바꾸기':'3D로 바꾸기');
   }
-  $('editThis').onclick=e=>{const s=SCENES[sceneIdx];e.currentTarget.href='draw.html#s='+encodeURIComponent(s.key+(s.options?':'+s.options[optIdx].key:''));};
+  $('editThis').onclick=e=>{const s=SCENES[sceneIdx];if(s.preview){e.currentTarget.href='draw.html';return;}e.currentTarget.href='draw.html#s='+encodeURIComponent(s.key+(s.options?':'+s.options[optIdx].key:''));};
   vt.onclick=()=>{if(!R3)return;const to3=view!==R3;useView(to3?R3:R2);try{localStorage.setItem('f2f-view',to3?'3d':'2d');}catch(e){}};
 
-  function start(){
+  function start(pk){
     ORDER=orderOf();
     buildTabs();buildFrames();
     if(want3d)box.classList.add('is3d','loading');
-    const h=location.hash.replace('#',''),hi=SCENES.findIndex(s=>s.key===h);
+    const h=pk||location.hash.replace('#',''),hi=SCENES.findIndex(s=>s.key===h);
     loadScene(hi>=0?hi:0,false);
     requestAnimationFrame(frame);
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>R2.fit());
@@ -1297,7 +1306,9 @@
   }
   // 그리기 페이지에서 올린 장면을 먼저 불러온다 (없거나 늦으면 그냥 시작)
   const teamLoad=fetch('team-scenes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  Promise.race([teamLoad,new Promise(r=>setTimeout(()=>r(null),2500))]).then(d=>{try{addTeam(d);}catch(e){console.warn('추가 장면을 못 읽음',e);}start();});
+  const pvLoad=readPreview();
+  Promise.race([teamLoad,new Promise(r=>setTimeout(()=>r(null),2500))]).then(async d=>{try{addTeam(d);}catch(e){console.warn('추가 장면을 못 읽음',e);}
+    const pv=await pvLoad;if(pv){const i=SCENES.findIndex(x=>x.key==='preview');if(i>=0)SCENES.splice(i,1);SCENES.push(pv);}start(pv?'preview':null);});
 })();
 </script>
 

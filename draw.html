@@ -90,6 +90,7 @@
       <div class="row">
         <button class="btn" id="undo" disabled>↶ 되돌리기</button>
         <button class="btn" id="play">▶ 미리보기</button>
+        <button class="btn" id="pvBoard">🎬 전술판으로 보기</button>
         <button class="btn" id="pin" aria-pressed="false">📍 표시 넣기</button>
         <button class="btn" id="zoom" aria-pressed="false">🔍 확대</button>
         <button class="btn ghost" id="addUs">+ 우리</button>
@@ -107,9 +108,13 @@
 
       <div class="panel">
         <span class="lbl" id="noteLbl"></span>
-        <span class="orig" id="orig" hidden></span>
-        <textarea id="note" maxlength="400" placeholder="대충 써도 돼. 예: 피보가 내려와서 받고, 아라는 뒤로 뛴다"></textarea>
+        <input id="stepT" maxlength="60" placeholder="한 줄 제목 (예: 피보가 내려와서 받는다)" aria-label="단계 제목">
+        <textarea id="note" maxlength="600" placeholder="설명 (선택). **굵게** 쓰면 노란 강조, !!이렇게!! 쓰면 빨간 강조" aria-label="단계 설명"></textarea>
         <div class="row"><button class="btn ghost" id="delStep">이 단계 지우기</button></div>
+      </div>
+      <div class="panel">
+        <span class="lbl">밑에 정리 <span style="font-weight:500">(전술판 아래 '장면별 메모'에 들어가. 한 줄에 하나)</span></span>
+        <textarea id="memo" maxlength="900" placeholder="예: 공 잡으면 바로 앞을 본다&#10;피보는 내려와서 받는다" aria-label="장면 메모"></textarea>
       </div>
 
       <div class="row">
@@ -122,7 +127,7 @@
         <span class="lbl" id="pubLbl">전술판에 바로 올리기</span>
         <div class="row"><input id="pubTab" maxlength="20" placeholder="칩 이름 (전술판 버튼에 보일 짧은 이름)" style="flex:2;min-width:150px"><input id="pubBy" maxlength="10" placeholder="올린 사람" style="flex:1;min-width:90px"></div>
         <input id="pubPw" type="password" placeholder="올리기 비밀번호" autocomplete="current-password">
-        <div class="row"><button class="btn primary" id="pubGo">올리기</button><button class="btn ghost" id="pubDel" hidden>전술판에서 빼기</button></div>
+        <div class="row"><button class="btn primary" id="pubGo">올리기</button><button class="btn ghost" id="pubHide" hidden>전술판에서 숨기기</button><button class="btn ghost" id="pubDel" hidden>전술판에서 빼기</button></div>
         <span class="pmsg" id="pubMsg"></span>
       </div>
       <div class="panel" id="setup" hidden>
@@ -136,8 +141,8 @@
       </div>
       <p class="help"><b>선수나 공을 끌어다 놓으면</b> 그 단계 움직임이 돼. 단계는 <b>+</b>로 늘리고, 각 단계에서 움직인 것만 옮기면 돼.<br>
         공을 사람 옆에 놓으면 그 사람 발에 붙어. 공 가진 사람을 끌면 공도 같이 가(드리블).<br>
-        선수를 톡 누르면 이름을 바꾸거나 뺄 수 있어. 다 그리면 <b>전술판에 올리기</b>(비밀번호 필요)나 <b>링크 복사</b>.<br>
-        <a href="#setup" id="setupLink" style="color:var(--faint)">⚙ 올리기 설정</a></p>
+        움직임 화살표 가운데 <b>동그라미를 끌면 곡선</b>으로 돌아 뛰어(톡 누르면 다시 직선). <b>🎬 전술판으로 보기</b>는 올리기 전에 진짜 재생으로 확인하는 거야.<br>
+        선수를 톡 누르면 이름을 바꾸거나 뺄 수 있어. 다 그리면 <b>전술판에 올리기</b>(비밀번호 필요)나 <b>링크 복사</b>.</p>
     </div>
   </div>
 </div>
@@ -166,7 +171,7 @@
     const players=US_IDS.map(([id,l])=>({id,team:'us',label:l})).concat(['t1','t2','t3','t4'].map(id=>({id,team:'them',label:''})));
     const start={gk:[10,38.6],fx:[10,31],al:[4.5,26.5],ar:[15.5,26.5],pv:[11.5,22.5],t1:[10,11.5],t2:[4.5,15],t3:[15.5,15],t4:[10,18.2]};
     if(n5){players.push({id:'tg',team:'them',label:'골레'});start.tg=[10,1.4];}
-    return {v:1,base:null,opt:null,common:null,title:'',group:'',players,start,ball:[10,20],startNote:'',steps:[{src:null,move:{},note:'',marks:[]}]};
+    return {v:1,base:null,opt:null,common:null,title:'',group:'',players,start,ball:[10,20],startNote:'',memo:'',steps:[{src:null,move:{},title:'',note:'',marks:[]}]};
   }
   let zoomOn=false;
   let D=null, cur=0, sel=null, pinMode=false, pinAt=null, undo=[], playing=false, SC=null, banner='';
@@ -209,14 +214,15 @@
 
   function drawBoard(E,prev,k,marks){
     dyn.innerHTML='';
-    const st=k>=0?D.steps[k]:null;
+    const st=k>=0?D.steps[k]:null,handles=[];
     if(prev&&st){ // 이번 단계에서 움직인 사람: 이전 자리(흐리게) → 지금 자리 화살표
       for(const id in E.p){const a=prev.p[id],b=E.p[id];if(!a||dist(a,b)<.05)continue;
         const col=team(id)==='us'?'rgba(255,210,51,.85)':'rgba(244,245,241,.65)';
         el('circle',{cx:a[0],cy:a[1],r:1.1,fill:col,opacity:.22},dyn);
         const m=st.move[id],via=m&&m.via;
         el('path',{d:via?`M ${a[0]} ${a[1]} Q ${via[0]} ${via[1]} ${b[0]} ${b[1]}`:`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`,fill:'none',stroke:col,'stroke-width':.22,'stroke-dasharray':'.5 .35','stroke-linecap':'round'},dyn);
-        const u=[b[0]-(via||a)[0],b[1]-(via||a)[1]],L=Math.hypot(u[0],u[1])||1;arrow(dyn,via||a,[b[0]-u[0]/L*1.15,b[1]-u[1]/L*1.15],col);}
+        const u=[b[0]-(via||a)[0],b[1]-(via||a)[1]],L=Math.hypot(u[0],u[1])||1;arrow(dyn,via||a,[b[0]-u[0]/L*1.15,b[1]-u[1]/L*1.15],col);
+        if(!playing&&dist(a,b)>3)handles.push({id,p:via?[.25*a[0]+.5*via[0]+.25*b[0],.25*a[1]+.5*via[1]+.25*b[1]]:[(a[0]+b[0])/2,(a[1]+b[1])/2],on:!!via,col});}
       if(dist(prev.b,E.b)>.05){const u=[E.b[0]-prev.b[0],E.b[1]-prev.b[1]],L=Math.hypot(u[0],u[1])||1;
         el('line',{x1:prev.b[0],y1:prev.b[1],x2:E.b[0]-u[0]/L*.6,y2:E.b[1]-u[1]/L*.6,stroke:'#fff','stroke-width':.2},dyn);arrow(dyn,prev.b,[E.b[0]-u[0]/L*.55,E.b[1]-u[1]/L*.55],'#fff',.8);}
     }
@@ -231,6 +237,8 @@
     const bg=el('g',{'data-ball':1,transform:`translate(${E.b[0]} ${E.b[1]})`,style:'cursor:grab'},dyn);
     el('circle',{r:1.2,fill:'transparent'},bg);
     el('circle',{r:.52,fill:'#fff',stroke:'#111','stroke-width':.14},bg);el('circle',{r:.19,fill:'#111'},bg);
+    handles.forEach(h=>{const g=el('g',{'data-curve':h.id,transform:`translate(${h.p[0]} ${h.p[1]})`,style:'cursor:grab'},dyn);
+      el('circle',{r:1.1,fill:'transparent'},g);el('circle',{r:.42,fill:h.on?h.col:'rgba(10,13,11,.55)',stroke:h.col,'stroke-width':.14},g);});
   }
 
   function render(){
@@ -243,13 +251,16 @@
       b.onclick=()=>{if(playing)return;cur=k;sel=null;closePin();save();render();setView();};sb.appendChild(b);};
     chip(-1,'시작');
     D.steps.forEach((st,k)=>chip(k,D.common!=null&&k>=D.common?`${D.opt}${k-D.common+1}`:String(k+1),D.common!=null&&k>=D.common?'opt':''));
-    const add=document.createElement('button');add.className='add';add.textContent='+ 단계';add.onclick=()=>{if(playing)return;pushUndo();D.steps.push({src:null,move:{},note:'',marks:[]});cur=D.steps.length-1;sel=null;changed();sb.scrollLeft=sb.scrollWidth;};sb.appendChild(add);
+    const add=document.createElement('button');add.className='add';add.textContent='+ 단계';add.onclick=()=>{if(playing)return;pushUndo();D.steps.push({src:null,move:{},title:'',note:'',marks:[]});cur=D.steps.length-1;sel=null;changed();sb.scrollLeft=sb.scrollWidth;};sb.appendChild(add);
     const cb=sb.querySelector('[aria-current]');if(cb&&cb.scrollIntoView)cb.scrollIntoView({block:'nearest',inline:'nearest'});
     // 메모
     const st=cur>=0?D.steps[cur]:null;
-    $('noteLbl').innerHTML=cur<0?'<b>시작</b> 배치 설명 (선택)':`<b>${D.common!=null&&cur>=D.common?D.opt+(cur-D.common+1):cur+1}단계</b>에서 무슨 일이 일어나는지`;
+    $('noteLbl').innerHTML=cur<0?'<b>시작</b> 배치 설명 (선택)':`<b>${D.common!=null&&cur>=D.common?D.opt+(cur-D.common+1):cur+1}단계</b> 제목 · 설명`;
     const nt=$('note');const v=cur<0?D.startNote:st.note;if(document.activeElement!==nt||nt.dataset.k!==String(cur))nt.value=v||'';nt.dataset.k=String(cur);
-    const o=$('orig');const ot=origTitle(cur);o.hidden=!ot;o.textContent=ot?'지금 문구: '+ot:'';
+    const tt=$('stepT');tt.hidden=cur<0;if(cur>=0&&(document.activeElement!==tt||tt.dataset.k!==String(cur)))tt.value=st.title||'';tt.dataset.k=String(cur);
+    nt.placeholder=cur<0?'시작 배치 설명 (선택)':'설명 (선택). **굵게** 쓰면 노란 강조, !!이렇게!! 쓰면 빨간 강조';
+    const mm=$('memo');if(document.activeElement!==mm)mm.value=D.memo||'';
+    $('pubOpen').textContent=D.base?'⬆ 올리기 · 숨기기':'⬆ 전술판에 올리기';
     $('delStep').disabled=cur<0||D.steps.length<=1;
     // 선택
     const sp=$('sel');
@@ -261,23 +272,20 @@
     $('back').href='./'+(D.base?'#'+D.base:'');
     const bn=$('banner');bn.hidden=!banner;bn.textContent=banner;
   }
-  function origTitle(k){
-    if(!D.base||!SC)return '';const s=SC.find(x=>x.key===D.base);if(!s)return '';
-    if(k<0)return '';const st=D.steps[k];if(!st||st.src==null)return '';
-    const all=s.options?s.steps.concat((s.options.find(o=>o.key===D.opt)||s.options[0]).steps):s.steps;const o=all[st.src];return o?o.title:'';
-  }
+
 
   /* ---------- 끌기 ---------- */
   function toPt(e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y];}
   let drag=null;
   svg.addEventListener('pointerdown',e=>{
     if(playing)return;const p=toPt(e);
-    const hit=e.target.closest&&e.target.closest('[data-id],[data-ball],[data-mark]');
+    const hit=e.target.closest&&e.target.closest('[data-curve],[data-id],[data-ball],[data-mark]');
     if(pinMode&&!(hit&&hit.dataset.mark!=null)){openPin(p);return;}
     if(!hit){if(sel){sel=null;render();}return;}
     e.preventDefault();
     const E=stateAt(cur);
-    if(hit.dataset.mark!=null){drag={k:'mark',j:+hit.dataset.mark,p0:p,moved:false,before:snap()};}
+    if(hit.dataset.curve){drag={k:'curve',id:hit.dataset.curve,p0:p,moved:false,before:snap()};}
+    else if(hit.dataset.mark!=null){drag={k:'mark',j:+hit.dataset.mark,p0:p,moved:false,before:snap()};}
     else if(hit.dataset.ball){drag={k:'ball',p0:p,moved:false,before:snap(),off:[E.b[0]-p[0],E.b[1]-p[1]]};}
     else{const id=hit.dataset.id;const pp=E.p[id];
       drag={k:'pl',id,p0:p,moved:false,before:snap(),off:[pp[0]-p[0],pp[1]-p[1]],carry:dist(E.b,foot(id,pp))<1.25&&!(cur>=0&&D.steps[cur].ball&&dist(stateAt(cur-1).b,E.b)>.05&&D.steps[cur].move[id]==null)};}
@@ -289,11 +297,13 @@
     const q=[r1(clamp(p[0]+(drag.off?drag.off[0]:0),-1,21)),r1(clamp(p[1]+(drag.off?drag.off[1]:0),-1.8,41.8))];
     if(drag.k==='pl'){setPos(drag.id,q);if(drag.carry)setBall(foot(drag.id,q));}
     else if(drag.k==='ball')setBall(q);
+    else if(drag.k==='curve'&&cur>=0)setCurve(drag.id,p);
     else if(drag.k==='mark'&&cur>=0){const m=D.steps[cur].marks[drag.j];if(m){m.x=r1(p[0]);m.y=r1(p[1]);}}
     render();
   });
   const endDrag=e=>{
     if(!drag)return;const d=drag;drag=null;
+    if(!d.moved&&d.k==='curve'){const m=cur>=0&&D.steps[cur].move[d.id];if(m&&m.via){pushUndo(d.before);D.steps[cur].move[d.id]=m.to.slice();changed();}return;} // 톡 = 다시 직선
     if(!d.moved){ // 톡 누름 = 고르기
       if(d.k==='pl')sel={k:'pl',id:d.id};else if(d.k==='mark')sel={k:'mark',j:d.j};else sel=null;render();return;}
     if(d.k==='ball'){ // 사람 옆이면 그 사람 발에 붙이기
@@ -305,8 +315,13 @@
 
   function setPos(id,q){
     if(cur<0){D.start[id]=q;return;}
-    const prev=stateAt(cur-1).p[id];const st=D.steps[cur];
-    if(prev&&dist(prev,q)<.15)delete st.move[id];else st.move[id]=q;
+    const prev=stateAt(cur-1).p[id];const st=D.steps[cur],old=st.move[id];
+    if(prev&&dist(prev,q)<.15)delete st.move[id];else st.move[id]=old&&old.via?{to:q,via:old.via}:q;
+  }
+  function setCurve(id,M){ // 곡선 가운데를 M이 지나가게
+    const st=D.steps[cur],m=st.move[id];if(!m)return;const a=stateAt(cur-1).p[id],b=tgt(m).slice(),cm=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+    if(dist(M,cm)<.5){st.move[id]=b;return;}
+    st.move[id]={to:b,via:[r1(clamp(2*M[0]-cm[0],-4,24)),r1(clamp(2*M[1]-cm[1],-4,44))]};
   }
   function setBall(q){
     if(cur<0){D.ball=q;return;}
@@ -365,6 +380,9 @@
   $('note').addEventListener('input',e=>{if(noteUndo==null)noteUndo=snap();if(cur<0)D.startNote=e.target.value;else D.steps[cur].note=e.target.value;save();});
   $('note').addEventListener('change',()=>{if(noteUndo&&noteUndo!==snap())pushUndo(noteUndo);noteUndo=null;});
   $('title').addEventListener('input',e=>{D.title=e.target.value;save();});
+  function bindText(id,setv){let u=null;const e=$(id);e.addEventListener('focus',()=>{u=snap();});e.addEventListener('input',ev=>{if(u==null)u=snap();setv(ev.target.value);save();});e.addEventListener('change',()=>{if(u&&u!==snap())pushUndo(u);u=null;});}
+  bindText('stepT',v=>{if(cur>=0)D.steps[cur].title=v;});
+  bindText('memo',v=>{D.memo=v;});
   $('group').addEventListener('change',e=>{D.group=e.target.value;save();});
   $('delStep').onclick=()=>{if(cur<0||D.steps.length<=1)return;pushUndo();
     if(D.common!=null&&cur<D.common)D.common--;D.steps.splice(cur,1);if(D.common!=null&&D.common>=D.steps.length)D.common=null;cur=Math.min(cur,D.steps.length-1);sel=null;changed();};
@@ -405,22 +423,31 @@
     requestAnimationFrame(tickPlay);
   }
 
+  /* ---------- 진짜 전술판으로 미리보기 (올리지 않음) ---------- */
+  $('pvBoard').onclick=async()=>{
+    if(playing)return;
+    if(!D.steps.some(st=>Object.keys(st.move).length||st.ball)){toast('움직임을 하나 이상 넣어줘');return;}
+    const sc=toScene({tab:plainTxt($('pubTab').value)||plainTxt(D.title).slice(0,14)||'미리보기',by:''});if(!sc.group)sc.group='공격 전개';
+    const url='./#p='+(await pack(sc));save();
+    const w=window.open(url,'_blank');if(!w)location.href=url;
+  };
+
   /* ---------- 링크로 보내기 ---------- */
   const b64u=bytes=>{let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
   const ub64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;};
   function packable(){ // 보내는 모양: 빈 칸은 빼서 짧게
     const o={v:1,title:D.title.trim(),group:D.group||undefined,base:D.base||undefined,opt:D.opt||undefined,common:D.common!=null?D.common:undefined,
-      players:D.players.map(p=>[p.id,p.team==='us'?'u':'t',p.label]),start:D.start,ball:D.ball,startNote:D.startNote.trim()||undefined,
-      steps:D.steps.map(st=>{const s={m:st.move};if(st.src!=null)s.src=st.src;if(st.ball)s.b=st.ball;if(st.note.trim())s.n=st.note.trim();if(st.marks.length)s.k=st.marks;return s;})};
+      players:D.players.map(p=>[p.id,p.team==='us'?'u':'t',p.label]),start:D.start,ball:D.ball,startNote:D.startNote.trim()||undefined,memo:(D.memo||'').trim()||undefined,
+      steps:D.steps.map(st=>{const s={m:st.move};if(st.src!=null)s.src=st.src;if(st.ball)s.b=st.ball;if((st.title||'').trim())s.t=st.title.trim();if(st.note.trim())s.n=st.note.trim();if(st.marks.length)s.k=st.marks;return s;})};
     return JSON.parse(JSON.stringify(o));
   }
   function unpackable(o){
     return {v:1,base:o.base||null,opt:o.opt||null,common:o.common!=null?o.common:null,title:o.title||'',group:o.group||'',
-      players:o.players.map(([id,t,l])=>({id,team:t==='u'?'us':'them',label:l||''})),start:o.start,ball:o.ball,startNote:o.startNote||'',
-      steps:o.steps.map(s=>({src:s.src!=null?s.src:null,move:s.m||{},ball:s.b,note:s.n||'',marks:s.k||[]}))};
+      players:o.players.map(([id,t,l])=>({id,team:t==='u'?'us':'them',label:l||''})),start:o.start,ball:o.ball,startNote:o.startNote||'',memo:o.memo||'',
+      steps:o.steps.map(s=>({src:s.src!=null?s.src:null,move:s.m||{},ball:s.b,title:s.t||'',note:s.n||'',marks:s.k||[]}))};
   }
-  async function pack(){
-    const bytes=new TextEncoder().encode(JSON.stringify(packable()));
+  async function pack(obj){
+    const bytes=new TextEncoder().encode(JSON.stringify(obj||packable()));
     if(typeof CompressionStream!=='undefined'){try{const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(st).arrayBuffer()));}catch(e){}}
     return 'j'+b64u(bytes);
   }
@@ -451,7 +478,7 @@
   const enc=new TextEncoder(),dec=new TextDecoder();
   const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
   const unb64=str=>{const s=atob(String(str).replace(/\s/g,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;};
-  let TOKEN=null, TEAMKEYS=new Set(), OFFICIAL=new Set();
+  let TOKEN=null, TEAMKEYS=new Set(), OFFICIAL=new Set(), HIDDEN=new Set();
   async function keyFrom(pw,salt,iter){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
   async function sealToken(token,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=600000;
     const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pw,salt,iter),enc.encode(token)));return {v:1,iter,salt:b64(salt),iv:b64(iv),ct:b64(ct)};}
@@ -474,12 +501,14 @@
   async function needToken(){
     if(TOKEN)return TOKEN;
     const pw=$('pubPw').value;if(!pw)throw new Error('비밀번호를 넣어줘');
-    let box;try{const r=await fetch('./publish-key.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;box=await r.json();}catch(e){throw new Error('아직 올리기 설정이 안 돼 있어. 운영진이 ⚙ 올리기 설정을 먼저 해야 해');}
+    let box;try{const r=await fetch('./publish-key.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;box=await r.json();}catch(e){throw new Error('아직 올리기 설정이 안 돼 있어');}
     const t=await openToken(box,pw);if(!t)throw new Error('비밀번호가 틀렸어');
     TOKEN=t;return t;
   }
   const kst=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
   const escRich=t=>t; // 글은 그대로 보낸다. 전술판(index.html)이 읽을 때 <b>, <span class="risk">만 남기고 다 걸러낸다
+  const md=t=>(t||'').trim().replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/!!(.+?)!!/g,'<span class="risk">$1</span>'); // **굵게**, !!빨강!!
+  function htmlToMd(t){return String(t||'').replace(/<b>([\s\S]*?)<\/b>/g,'**$1**').replace(/<span class="risk">([\s\S]*?)<\/span>/g,'!!$1!!').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ');}
   const plainTxt=t=>t.replace(/[<>&]/g,'').trim();
   function splitNote(n){n=(n||'').trim();if(!n)return ['',''];const m=n.match(/^([^\n]{1,40}?)([.!?。\n]|$)\s*([\s\S]*)$/);return m?[m[1].trim(),m[3].trim()]:[n.slice(0,40).trim(),n.slice(40).trim()];}
   const origSteps=(s,opt)=>{const o=s.options?(s.options.find(x=>x.key===opt)||s.options[0]):null;return o?s.steps.concat(o.steps):s.steps;};
@@ -492,8 +521,9 @@
       if(Object.keys(mv).length)x.move=cp(mv);else delete x.move;
       if(st.ball)x.ball=st.ball.slice();else delete x.ball;
       if(st.marks.length)x.marks=st.marks.map(m=>({x:m.x,y:m.y,t:plainTxt(m.t)}));else delete x.marks;
-      const [t,rest]=splitNote(st.note);
-      if(t){x.title=plainTxt(t);x.text=escRich(rest);}else if(!o){x.title=`${k+1}단계`;x.text='';}
+      let t=plainTxt(st.title||''),body=(st.note||'').trim();
+      if(!t&&body){const sp=splitNote(body);t=plainTxt(sp[0].replace(/\*\*|!!/g,''));body=sp[1];}
+      if(t||body){x.title=t||(o?o.title:`${k+1}단계`);x.text=md(body);}else if(!o){x.title=`${k+1}단계`;x.text='';}
       if(x.kick){for(const f of ['by','to','lead'])if(x.kick[f]&&!ids.has(x.kick[f]))delete x.kick[f];if(!x.kick.by&&!x.kick.to&&!x.kick.lead&&!x.kick.space)delete x.kick;}
       if(x.lines)x.lines=x.lines.filter(l=>l.slice(0,l.length===3?2:1).every(v=>typeof v!=='string'||ids.has(v)));
       return x;});
@@ -501,7 +531,8 @@
       players:D.players.map(p=>({id:p.id,team:p.team,label:plainTxt(p.label)})),start:cp(D.start),ball:D.ball.slice(),steps:[]};
     if(base&&base.options&&D.opt&&D.common!=null){sc.steps=steps.slice(0,D.common);sc.options=base.options.map(o=>o.key===D.opt?{key:o.key,label:o.label,steps:steps.slice(D.common)}:cp(o));}
     else sc.steps=steps;
-    sc.notes=base?cp(base.notes||[]):[D.startNote,...D.steps.map(x=>x.note)].map(x=>(x||'').trim()).filter(Boolean).map(escRich).slice(0,8);
+    const memo=(D.memo||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    sc.notes=memo.length?memo.map(md).slice(0,10):base?cp(base.notes||[]):steps.map(x=>x.title).filter(Boolean).slice(0,8);
     if(base&&base.temp)sc.temp=true;
     if(!base||base.team)sc.team=true; // 원래 전술판 장면을 고친 거면 '추가' 표시는 안 붙인다
     if(pub.by)sc.by=pub.by;
@@ -513,6 +544,7 @@
     $('pubTab').value=base?base.tab:(plainTxt(D.title).slice(0,14));
     try{$('pubBy').value=localStorage.getItem('f2f-by')||'';}catch(e){}
     const inTeam=!!D.base&&TEAMKEYS.has(D.base);
+    $('pubHide').hidden=!D.base;$('pubHide').textContent=HIDDEN.has(D.base)?'다시 보이기':'전술판에서 숨기기';
     $('pubDel').hidden=!inTeam;$('pubDel').textContent=OFFICIAL.has(D.base)?'원래 장면으로 되돌리기':'전술판에서 빼기';delete $('pubDel').dataset.arm;
     $('pubLbl').textContent=base?`'${base.tab}' 장면을 이 그림으로 바꾸기`:'전술판에 새 장면으로 올리기';
     $('pubPw').closest('input')&&($('pubPw').hidden=!!TOKEN);
@@ -539,7 +571,7 @@
       save();render();fillPub();
       pmsg('pubMsg',`올렸어! 1~2분 뒤에 전술판에 떠.`,0,'./#'+sc.key);
     }catch(e){
-      if(e.status===401||e.status===403||e.status===404){TOKEN=null;pmsg('pubMsg','올리기 권한이 없어졌어(토큰 만료나 삭제). 운영진이 ⚙ 올리기 설정을 다시 해야 해',1);}
+      if(e.status===401||e.status===403||e.status===404){TOKEN=null;pmsg('pubMsg','올리기 권한이 없어졌어(토큰 만료나 삭제). 희진한테 올리기 설정 다시 해달라고 해줘',1);}
       else pmsg('pubMsg',e.message||'못 올렸어. 잠깐 뒤에 다시 해줘',1);
     }finally{pubBusy=false;$('pubGo').disabled=false;$('pubPw').hidden=!!TOKEN;}
   };
@@ -556,8 +588,18 @@
       if(off)loadScenes();
     }catch(e){pmsg('pubMsg',e.status?'못 했어. 권한을 확인해줘':(e.message||'못 했어'),1);}finally{pubBusy=false;}
   };
+  $('pubHide').onclick=async()=>{ // 지우지 않고 전술판에서만 안 보이게 (team-scenes.json의 hidden)
+    if(pubBusy||!D.base)return;const key=D.base,hide=!HIDDEN.has(key);
+    pubBusy=true;pmsg('pubMsg',hide?'숨기는 중…':'다시 보이게 하는 중…');
+    try{
+      const token=await needToken();
+      const data=await editTeam(token,d=>{const h=new Set(Array.isArray(d.hidden)?d.hidden:[]);if(hide)h.add(key);else h.delete(key);d.hidden=[...h];},`전술판: '${plainTxt(D.title)}' ${hide?'숨김':'다시 보이기'}`);
+      HIDDEN=new Set(data.hidden||[]);TEAMKEYS=new Set(data.scenes.map(x=>x.key));fillPub();loadScenes();
+      pmsg('pubMsg',hide?'숨겼어. 1~2분 뒤에 전술판에서 안 보여. 여기서 언제든 다시 보이게 할 수 있어.':'다시 보이게 했어. 1~2분 뒤에 떠.');
+    }catch(e){if(e.status===401||e.status===403){TOKEN=null;}pmsg('pubMsg',e.status?'못 했어. 권한을 확인해줘':(e.message||'못 했어'),1);}
+    finally{pubBusy=false;$('pubPw').hidden=!!TOKEN;}
+  };
   // 운영진 설정: 토큰을 비밀번호로 잠가서 publish-key.json으로 저장
-  $('setupLink').onclick=e=>{e.preventDefault();$('setup').hidden=!$('setup').hidden;if(!$('setup').hidden)$('setup').scrollIntoView({block:'nearest',behavior:'smooth'});};
   $('stGo').onclick=async()=>{
     const tok=$('stTok').value.trim(),pw=$('stPw').value,pw2=$('stPw2').value;
     if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)){pmsg('stMsg','토큰 모양이 이상해. github_pat_로 시작하는 걸 넣어줘',1);return;}
@@ -583,10 +625,10 @@
       SC=new Function('US','THEM','P','return '+txt.slice(a,b))('us','them',(id,team,label)=>({id,team,label}));
     }catch(e){SC=null;return;}
     OFFICIAL=new Set(SC.map(s=>s.key));
-    try{const r=await fetch('./team-scenes.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.json();(t.scenes||[]).forEach(x=>{if(!x||!x.key||!Array.isArray(x.players)||!Array.isArray(x.steps))return;TEAMKEYS.add(x.key);const i=SC.findIndex(s=>s.key===x.key);if(i>=0)SC[i]=x;else SC.push(x);});}}catch(e){}
+    try{const r=await fetch('./team-scenes.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.json();HIDDEN=new Set(Array.isArray(t.hidden)?t.hidden:[]);(t.scenes||[]).forEach(x=>{if(!x||!x.key||!Array.isArray(x.players)||!Array.isArray(x.steps))return;TEAMKEYS.add(x.key);const i=SC.findIndex(s=>s.key===x.key);if(i>=0)SC[i]=x;else SC.push(x);});}}catch(e){}
     [...$('base').querySelectorAll('optgroup')].forEach(g=>g.remove());
     const og=document.createElement('optgroup');og.label='지금 장면 고치기';
-    SC.forEach(s=>{const tag=s.team?' · 추가':'';if(s.options)s.options.forEach(o=>og.appendChild(new Option(`${s.tab}${tag} (${o.key})`,s.key+':'+o.key)));else og.appendChild(new Option(s.tab+tag,s.key));});
+    SC.forEach(s=>{const tag=(s.team?' · 추가':'')+(HIDDEN.has(s.key)?' · 숨김':'');if(s.options)s.options.forEach(o=>og.appendChild(new Option(`${s.tab}${tag} (${o.key})`,s.key+':'+o.key)));else og.appendChild(new Option(s.tab+tag,s.key));});
     $('base').appendChild(og);
     if(D.base)$('base').value=D.base+(D.opt?':'+D.opt:'');
     render();
@@ -597,13 +639,13 @@
     const all=o?s.steps.concat(o.steps):s.steps;
     const cp=v=>JSON.parse(JSON.stringify(v));
     return {v:1,base:s.key,opt:o?o.key:null,common:o?s.steps.length:null,title:s.title,group:s.group,
-      players:s.players.map(p=>({id:p.id,team:p.team,label:p.label})),start:cp(s.start),ball:s.ball.slice(),startNote:'',
-      steps:all.map((st,i)=>({src:i,move:cp(st.move||{}),ball:st.ball?st.ball.slice():undefined,note:'',marks:cp(st.marks||[])}))};
+      players:s.players.map(p=>({id:p.id,team:p.team,label:p.label})),start:cp(s.start),ball:s.ball.slice(),startNote:'',memo:(s.notes||[]).map(htmlToMd).join('\n'),
+      steps:all.map((st,i)=>({src:i,move:cp(st.move||{}),ball:st.ball?st.ball.slice():undefined,title:htmlToMd(st.title||''),note:htmlToMd(st.text||''),marks:cp(st.marks||[])}))};
   }
   $('base').onchange=e=>{
     const v=e.target.value;pushUndo();banner='';
     if(v==='new4'||v==='new5'){D=fresh(v==='new5');}
-    else{const [k,o]=v.split(':');const nd=fromScene(k,o);if(!nd){toast('장면을 못 불러왔어');return;}D=nd;banner='지금 장면을 불러왔어. 바꾸고 싶은 단계만 고치고, 고친 이유를 그 단계 칸에 적어줘.';}
+    else{const [k,o]=v.split(':');const nd=fromScene(k,o);if(!nd){toast('장면을 못 불러왔어');return;}D=nd;banner='지금 장면을 불러왔어. 바꾸고 싶은 자리랑 문구만 고치면 돼. 나머지는 그대로 남아.';}
     cur=D.steps.length?0:-1;sel=null;setPin(false);changed();setView();
   };
 
@@ -616,9 +658,10 @@
     if(h.startsWith('#d=')){try{D=unpackable(await unpack(h.slice(3)));cur=0;banner='받은 그림이야. 고치면 이 기기에 저장돼.';}catch(e){D=null;toast('링크가 잘렸나 봐. 다시 받아줘');}}
     if(!D){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.D&&s.D.v===1){D=s.D;cur=s.cur!=null?s.cur:0;}}catch(e){}}
     if(!D)D=fresh(false);
+    D.memo=D.memo||'';D.steps.forEach(st=>{st.title=st.title||'';st.note=st.note||'';st.marks=st.marks||[];st.move=st.move||{};});
     render();
     await loadScenes();
-    if(h.startsWith('#s=')&&SC){const [k,o]=decodeURIComponent(h.slice(3)).split(':');const nd=fromScene(k,o);if(nd){D=nd;cur=0;banner='지금 장면을 불러왔어. 바꾸고 싶은 단계만 고치고, 고친 이유를 그 단계 칸에 적어줘.';$('base').value=D.base+(D.opt?':'+D.opt:'');save();render();}}
+    if(h.startsWith('#s=')&&SC){const [k,o]=decodeURIComponent(h.slice(3)).split(':');const nd=fromScene(k,o);if(nd){D=nd;cur=0;banner='지금 장면을 불러왔어. 바꾸고 싶은 자리랑 문구만 고치면 돼. 나머지는 그대로 남아.';$('base').value=D.base+(D.opt?':'+D.opt:'');save();render();}}
   }
   window.addEventListener('hashchange',()=>{if(/^#[ds]=/.test(location.hash))location.reload();else if(location.hash==='#setup')$('setup').hidden=false;});
   if(location.hash==='#setup')$('setup').hidden=false;
