@@ -35,6 +35,7 @@
   @media (min-width:700px){.pitch-box{width:min(100%,340px,calc(82vh * 23 / 44.8))}}
   svg#pitch{width:100%;display:block;aspect-ratio:23/44.8;touch-action:none;user-select:none;-webkit-user-select:none}
   svg#pitch.pin{cursor:crosshair}
+  .tag3d{position:absolute;right:7px;top:6px;font-size:10px;font-weight:700;color:rgba(236,246,226,.85);background:rgba(0,0,0,.35);border-radius:999px;padding:1px 7px;pointer-events:none;line-height:1.5}
   .pl{cursor:grab} .pl text{pointer-events:none}
   .side{display:flex;flex-direction:column;gap:10px;min-width:0}
   .steps{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}
@@ -90,8 +91,7 @@
   <div class="banner" id="banner" hidden></div>
   <div class="top">
     <select id="base" aria-label="무엇을 그릴지">
-      <option value="new4">새 장면 · 우리 5 vs 상대 4</option>
-      <option value="new5">새 장면 · 우리 5 vs 상대 5</option>
+      <option value="new">새 장면 · 5 대 5</option>
     </select>
     <input id="title" maxlength="60" placeholder="장면 이름 (예: 우리 진영 킥인)" aria-label="장면 이름">
     <select id="group" aria-label="상황">
@@ -100,13 +100,13 @@
   </div>
 
   <div class="stage">
-    <div class="pitch-box"><svg id="pitch" viewBox="-1.5 -2.4 23 44.8" aria-label="그리기 판"></svg></div>
+    <div class="pitch-box"><svg id="pitch" viewBox="-1.5 -2.4 23 44.8" aria-label="그리기 판"></svg><span class="tag3d">2D · 올리면 3D</span></div>
     <div class="side">
       <div class="steps" id="steps" role="tablist" aria-label="단계"></div>
       <div class="row">
         <button class="btn" id="undo" disabled>↶ 되돌리기</button>
         <button class="btn" id="play">▶ 미리보기</button>
-        <button class="btn" id="pvBoard">🎬 전술판으로 보기</button>
+        <button class="btn" id="pvBoard">🎬 전술판으로 보기 · 3D</button>
         <button class="btn" id="pin" aria-pressed="false">📍 표시 넣기</button>
         <button class="btn" id="zoom" aria-pressed="false">🔍 확대</button>
         <button class="btn ghost" id="addUs">+ 우리</button>
@@ -157,7 +157,7 @@
       </div>
       <p class="help"><b>선수나 공을 끌어다 놓으면</b> 그 단계 움직임이 돼. 단계는 <b>+</b>로 늘리고, 각 단계에서 움직인 것만 옮기면 돼.<br>
         공을 사람 옆에 놓으면 그 사람 발에 붙어. 공 가진 사람을 끌면 공도 같이 가(드리블).<br>
-        움직임 화살표 가운데 <b>동그라미를 끌면 곡선</b>으로 돌아 뛰어(톡 누르면 다시 직선). <b>🎬 전술판으로 보기</b>는 올리기 전에 진짜 재생으로 확인하는 거야.<br>
+        움직임 화살표 가운데 <b>동그라미를 끌면 곡선</b>으로 돌아 뛰어(톡 누르면 다시 직선). <b>🎬 전술판으로 보기</b>는 올리기 전에 진짜 전술판 재생(3D)으로 확인하는 거야. 여기는 그리기용 2D고, 올리면 전술판에서 3D로 보여.<br>
         선수를 톡 누르면 이름을 바꾸거나 뺄 수 있어. 다 그리면 <b>전술판에 올리기</b>나 <b>링크 복사</b>.</p>
     </div>
   </div>
@@ -183,10 +183,10 @@
           steps:[{src:원래 단계 번호|null, move:{id:[x,y]|{to,via}}, ball?:[x,y], note, marks:[{x,y,t}]}]}
      좌표: 가로 20m, 세로 40m. y=0 상대 골라인(위), y=40 우리 골라인(아래). */
   const US_IDS=[['gk','골레'],['fx','픽소'],['al','아라'],['ar','아라'],['pv','피보']];
-  function fresh(n5){
+  function fresh(){ // 새 장면은 늘 5 대 5 (상대 골레이로 포함). 필요 없으면 톡 눌러서 빼면 된다
     const players=US_IDS.map(([id,l])=>({id,team:'us',label:l})).concat(['t1','t2','t3','t4'].map(id=>({id,team:'them',label:''})));
     const start={gk:[10,38.6],fx:[10,31],al:[4.5,26.5],ar:[15.5,26.5],pv:[11.5,22.5],t1:[10,11.5],t2:[4.5,15],t3:[15.5,15],t4:[10,18.2]};
-    if(n5){players.push({id:'tg',team:'them',label:'골레'});start.tg=[10,1.4];}
+    players.push({id:'tg',team:'them',label:'골레'});start.tg=[10,1.4];
     return {v:1,base:null,opt:null,common:null,title:'',group:'',players,start,ball:[10,20],startNote:'',memo:'',steps:[{src:null,move:{},title:'',note:'',marks:[]}]};
   }
   let zoomOn=false;
@@ -403,7 +403,7 @@
   $('delStep').onclick=()=>{if(cur<0||D.steps.length<=1)return;pushUndo();
     if(D.common!=null&&cur<D.common)D.common--;D.steps.splice(cur,1);if(D.common!=null&&D.common>=D.steps.length)D.common=null;cur=Math.min(cur,D.steps.length-1);sel=null;changed();};
   $('undo').onclick=()=>{if(playing||!undo.length)return;D=JSON.parse(undo.pop());$('undo').disabled=!undo.length;sel=null;closePin();changed();};
-  $('reset').onclick=()=>{if(playing)return;pushUndo();D=fresh(false);cur=0;sel=null;banner='';$('base').value='new4';try{history.replaceState(null,'',location.pathname);}catch(e){}changed();toast('새로 시작했어 · 되돌리기로 돌아갈 수 있어');};
+  $('reset').onclick=()=>{if(playing)return;pushUndo();D=fresh();cur=0;sel=null;banner='';$('base').value='new';try{history.replaceState(null,'',location.pathname);}catch(e){}changed();toast('새로 시작했어 · 되돌리기로 돌아갈 수 있어');};
 
   /* ---------- 확대: 공 근처를 크게 (코너·킥인처럼 몰려 있을 때) ---------- */
   function setView(){
@@ -587,7 +587,7 @@
       const i=SC?SC.findIndex(x=>x.key===sc.key):-1;if(SC){if(i>=0)SC[i]=sc;else SC.push(sc);}
       D.base=sc.key;D.steps.forEach((st,k)=>{st.src=k;});if(!sc.options){D.opt=null;D.common=null;}
       save();render();fillPub();
-      pmsg('pubMsg','올렸어! 1~2분 뒤에 전술판에 떠.',0,'./#'+sc.key);
+      pmsg('pubMsg','올렸어! 1~2분 뒤에 전술판에 3D로 떠.',0,'./#'+sc.key);
     }catch(e){
       if(e.status===401||e.status===403||e.status===404){keepToken(null);pmsg('pubMsg','올리기 권한이 없어졌어(토큰 만료나 삭제). 희진한테 올리기 설정 다시 해달라고 해줘',1);}
       else pmsg('pubMsg',e.message||'못 올렸어. 잠깐 뒤에 다시 해줘',1);
@@ -648,7 +648,7 @@
     const og=document.createElement('optgroup');og.label='지금 장면 고치기';
     SC.forEach(s=>{const tag=(s.team?' · 추가':'')+(HIDDEN.has(s.key)?' · 숨김':'');if(s.options)s.options.forEach(o=>og.appendChild(new Option(`${s.tab}${tag} (${o.key})`,s.key+':'+o.key)));else og.appendChild(new Option(s.tab+tag,s.key));});
     $('base').appendChild(og);
-    if(D.base)$('base').value=D.base+(D.opt?':'+D.opt:'');
+    $('base').value=D.base?D.base+(D.opt?':'+D.opt:''):'new';
     render();
   }
   function fromScene(key,opt){
@@ -662,7 +662,7 @@
   }
   $('base').onchange=e=>{
     const v=e.target.value;pushUndo();banner='';
-    if(v==='new4'||v==='new5'){D=fresh(v==='new5');}
+    if(v==='new'){D=fresh();}
     else{const [k,o]=v.split(':');const nd=fromScene(k,o);if(!nd){toast('장면을 못 불러왔어');return;}D=nd;banner='지금 장면을 불러왔어. 바꾸고 싶은 자리랑 문구만 고치면 돼. 나머지는 그대로 남아.';}
     cur=D.steps.length?0:-1;sel=null;setPin(false);changed();setView();
   };
@@ -676,8 +676,8 @@
     if(h.startsWith('#d=')){try{D=unpackable(await unpack(h.slice(3)));cur=0;banner='받은 그림이야. 고치면 이 기기에 저장돼.';}catch(e){D=null;toast('링크가 잘렸나 봐. 다시 받아줘');}}
     if(!D){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.D&&s.D.v===1){D=s.D;cur=s.cur!=null?s.cur:0;}}catch(e){}}
     if(h==='#new'){ // 전술판 '새 장면 그리기': 하던 새 그림은 이어서, 기존 장면 고치던 거면 새로
-      if(D&&D.base){D=fresh(false);cur=0;setTimeout(save,0);}try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
-    if(!D)D=fresh(false);
+      if(D&&D.base){D=fresh();cur=0;setTimeout(save,0);}try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+    if(!D)D=fresh();
     D.memo=D.memo||'';D.steps.forEach(st=>{st.title=st.title||'';st.note=st.note||'';st.marks=st.marks||[];st.move=st.move||{};});
     render();
     await loadScenes();
