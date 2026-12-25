@@ -137,6 +137,9 @@
   .frame h3 .upd{margin-left:auto;font-size:11px;font-weight:600;color:var(--faint);white-space:nowrap}
   .frame ul{margin:0;padding-left:18px}
   .frame li{margin:4px 0;font-size:14px;color:#d5dcd2}
+  h1{flex:1}
+  .newdraw{font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--edge2);border-radius:999px;padding:5px 11px;white-space:nowrap}
+  .newdraw:hover{color:var(--text);border-color:var(--text)}
   .drawlink{text-align:right;font-size:12.5px;margin:8px 6px 0;color:var(--faint)}
   .drawlink a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--edge2)}
   footer{margin-top:26px;color:var(--faint);font-size:12px;line-height:1.55}
@@ -148,6 +151,7 @@
 <div class="wrap">
   <header>
     <h1>쉐이킹 전술판</h1>
+    <a class="newdraw" href="draw.html#new">＋ 새 장면 그리기</a>
     <div class="legend"><span><i class="us"></i>우리</span><span><i class="them"></i>상대</span><span>▲ 위가 상대 골대</span></div>
   </header>
 
@@ -174,7 +178,7 @@
       </div>
     </div>
   </div>
-  <p class="drawlink"><a href="draw.html" id="editThis">✏️ 이 장면 고치기</a> · <a href="draw.html">새 장면 그리기</a></p>
+  <p class="drawlink"><a href="draw.html" id="editThis">✏️ 이 장면 고치기</a></p>
 
   <section class="notes">
     <h2>요약</h2>

@@ -18,7 +18,7 @@
   *{box-sizing:border-box}
   html{color-scheme:dark}
   body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
-       background-image:radial-gradient(900px 420px at 50% -120px, rgba(255,210,51,.12), transparent 70%)}
+       background-image:radial-gradient(900px 420px at 50% -120px, rgba(255,210,51,.12), transparent 70%);background-repeat:no-repeat;min-height:100vh;min-height:100dvh}
   .wrap{max-width:820px;margin:0 auto;padding:12px 14px 40px}
   header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
   header h1{font-weight:900;font-size:22px;margin:0;letter-spacing:-.02em}
@@ -65,9 +65,25 @@
   .banner[hidden]{display:none}
   #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f3f5f0;color:#0a0d0b;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center;z-index:9}
   .btn:focus-visible,.steps button:focus-visible{outline:2px solid var(--us);outline-offset:2px}
+  body.locked .wrap{display:none}
+  .gate{max-width:380px;margin:12vh auto 0;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+  .gate[hidden]{display:none}
+  .gate h1{font-weight:900;font-size:22px;margin:0 0 2px;letter-spacing:-.02em}
+  .gate p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  .gate .back{align-self:flex-start;margin-bottom:6px}
 </style>
 </head>
-<body>
+<body class="locked">
+<div class="gate" id="gate">
+  <a class="back" href="./">← 전술판</a>
+  <h1>🔒 장면 고치기 · 그리기</h1>
+  <p id="gateHelp">전술판을 바꾸는 곳이라 비밀번호가 필요해.</p>
+  <form id="gateForm" style="display:flex;flex-direction:column;gap:8px">
+    <input id="gatePw" type="password" placeholder="비밀번호" autocomplete="current-password" aria-label="비밀번호">
+    <button class="btn primary" id="gateGo" style="justify-content:center;height:42px;font-size:15px">들어가기</button>
+  </form>
+  <span class="pmsg" id="gateMsg"></span>
+</div>
 <div class="wrap">
   <header><a class="back" id="back" href="./">← 전술판</a><h1>장면 그리기</h1></header>
 
@@ -142,7 +158,7 @@
       <p class="help"><b>선수나 공을 끌어다 놓으면</b> 그 단계 움직임이 돼. 단계는 <b>+</b>로 늘리고, 각 단계에서 움직인 것만 옮기면 돼.<br>
         공을 사람 옆에 놓으면 그 사람 발에 붙어. 공 가진 사람을 끌면 공도 같이 가(드리블).<br>
         움직임 화살표 가운데 <b>동그라미를 끌면 곡선</b>으로 돌아 뛰어(톡 누르면 다시 직선). <b>🎬 전술판으로 보기</b>는 올리기 전에 진짜 재생으로 확인하는 거야.<br>
-        선수를 톡 누르면 이름을 바꾸거나 뺄 수 있어. 다 그리면 <b>전술판에 올리기</b>(비밀번호 필요)나 <b>링크 복사</b>.</p>
+        선수를 톡 누르면 이름을 바꾸거나 뺄 수 있어. 다 그리면 <b>전술판에 올리기</b>나 <b>링크 복사</b>.</p>
     </div>
   </div>
 </div>
@@ -257,6 +273,7 @@
     const st=cur>=0?D.steps[cur]:null;
     $('noteLbl').innerHTML=cur<0?'<b>시작</b> 배치 설명 (선택)':`<b>${D.common!=null&&cur>=D.common?D.opt+(cur-D.common+1):cur+1}단계</b> 제목 · 설명`;
     const nt=$('note');const v=cur<0?D.startNote:st.note;if(document.activeElement!==nt||nt.dataset.k!==String(cur))nt.value=v||'';nt.dataset.k=String(cur);
+    $('group').value=D.group||'';
     const tt=$('stepT');tt.hidden=cur<0;if(cur>=0&&(document.activeElement!==tt||tt.dataset.k!==String(cur)))tt.value=st.title||'';tt.dataset.k=String(cur);
     nt.placeholder=cur<0?'시작 배치 설명 (선택)':'설명 (선택). **굵게** 쓰면 노란 강조, !!이렇게!! 쓰면 빨간 강조';
     const mm=$('memo');if(document.activeElement!==mm)mm.value=D.memo||'';
@@ -268,7 +285,6 @@
     else if(sel&&sel.k==='mark'&&st&&st.marks[sel.j]){sp.hidden=false;$('selLbl').textContent='표시 글';const i=$('selName');if(document.activeElement!==i)i.value=st.marks[sel.j].t;$('selDel').textContent='표시 지우기';}
     else{sel=null;sp.hidden=true;}
     $('title').value!==D.title&&document.activeElement!==$('title')&&($('title').value=D.title);
-    $('group').value=D.group||'';
     $('back').href='./'+(D.base?'#'+D.base:'');
     const bn=$('banner');bn.hidden=!banner;bn.textContent=banner;
   }
@@ -380,10 +396,10 @@
   $('note').addEventListener('input',e=>{if(noteUndo==null)noteUndo=snap();if(cur<0)D.startNote=e.target.value;else D.steps[cur].note=e.target.value;save();});
   $('note').addEventListener('change',()=>{if(noteUndo&&noteUndo!==snap())pushUndo(noteUndo);noteUndo=null;});
   $('title').addEventListener('input',e=>{D.title=e.target.value;save();});
+  $('group').addEventListener('change',e=>{D.group=e.target.value;save();});
   function bindText(id,setv){let u=null;const e=$(id);e.addEventListener('focus',()=>{u=snap();});e.addEventListener('input',ev=>{if(u==null)u=snap();setv(ev.target.value);save();});e.addEventListener('change',()=>{if(u&&u!==snap())pushUndo(u);u=null;});}
   bindText('stepT',v=>{if(cur>=0)D.steps[cur].title=v;});
   bindText('memo',v=>{D.memo=v;});
-  $('group').addEventListener('change',e=>{D.group=e.target.value;save();});
   $('delStep').onclick=()=>{if(cur<0||D.steps.length<=1)return;pushUndo();
     if(D.common!=null&&cur<D.common)D.common--;D.steps.splice(cur,1);if(D.common!=null&&D.common>=D.steps.length)D.common=null;cur=Math.min(cur,D.steps.length-1);sel=null;changed();};
   $('undo').onclick=()=>{if(playing||!undo.length)return;D=JSON.parse(undo.pop());$('undo').disabled=!undo.length;sel=null;closePin();changed();};
@@ -498,12 +514,14 @@
       catch(e){if((e.status!==409&&e.status!==422)||i===2)throw e;await new Promise(r=>setTimeout(r,900));}
     }
   }
-  async function needToken(){
+  const TK='f2f-tok';
+  function keepToken(t){TOKEN=t;try{if(t)sessionStorage.setItem(TK,t);else sessionStorage.removeItem(TK);}catch(e){}}
+  async function needToken(pwIn){
     if(TOKEN)return TOKEN;
-    const pw=$('pubPw').value;if(!pw)throw new Error('비밀번호를 넣어줘');
+    const pw=pwIn||$('pubPw').value;if(!pw)throw new Error('비밀번호를 넣어줘');
     let box;try{const r=await fetch('./publish-key.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;box=await r.json();}catch(e){throw new Error('아직 올리기 설정이 안 돼 있어');}
     const t=await openToken(box,pw);if(!t)throw new Error('비밀번호가 틀렸어');
-    TOKEN=t;return t;
+    keepToken(t);return t;
   }
   const kst=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
   const escRich=t=>t; // 글은 그대로 보낸다. 전술판(index.html)이 읽을 때 <b>, <span class="risk">만 남기고 다 걸러낸다
@@ -569,9 +587,9 @@
       const i=SC?SC.findIndex(x=>x.key===sc.key):-1;if(SC){if(i>=0)SC[i]=sc;else SC.push(sc);}
       D.base=sc.key;D.steps.forEach((st,k)=>{st.src=k;});if(!sc.options){D.opt=null;D.common=null;}
       save();render();fillPub();
-      pmsg('pubMsg',`올렸어! 1~2분 뒤에 전술판에 떠.`,0,'./#'+sc.key);
+      pmsg('pubMsg','올렸어! 1~2분 뒤에 전술판에 떠.',0,'./#'+sc.key);
     }catch(e){
-      if(e.status===401||e.status===403||e.status===404){TOKEN=null;pmsg('pubMsg','올리기 권한이 없어졌어(토큰 만료나 삭제). 희진한테 올리기 설정 다시 해달라고 해줘',1);}
+      if(e.status===401||e.status===403||e.status===404){keepToken(null);pmsg('pubMsg','올리기 권한이 없어졌어(토큰 만료나 삭제). 희진한테 올리기 설정 다시 해달라고 해줘',1);}
       else pmsg('pubMsg',e.message||'못 올렸어. 잠깐 뒤에 다시 해줘',1);
     }finally{pubBusy=false;$('pubGo').disabled=false;$('pubPw').hidden=!!TOKEN;}
   };
@@ -596,7 +614,7 @@
       const data=await editTeam(token,d=>{const h=new Set(Array.isArray(d.hidden)?d.hidden:[]);if(hide)h.add(key);else h.delete(key);d.hidden=[...h];},`전술판: '${plainTxt(D.title)}' ${hide?'숨김':'다시 보이기'}`);
       HIDDEN=new Set(data.hidden||[]);TEAMKEYS=new Set(data.scenes.map(x=>x.key));fillPub();loadScenes();
       pmsg('pubMsg',hide?'숨겼어. 1~2분 뒤에 전술판에서 안 보여. 여기서 언제든 다시 보이게 할 수 있어.':'다시 보이게 했어. 1~2분 뒤에 떠.');
-    }catch(e){if(e.status===401||e.status===403){TOKEN=null;}pmsg('pubMsg',e.status?'못 했어. 권한을 확인해줘':(e.message||'못 했어'),1);}
+    }catch(e){if(e.status===401||e.status===403){keepToken(null);}pmsg('pubMsg',e.status?'못 했어. 권한을 확인해줘':(e.message||'못 했어'),1);}
     finally{pubBusy=false;$('pubPw').hidden=!!TOKEN;}
   };
   // 운영진 설정: 토큰을 비밀번호로 잠가서 publish-key.json으로 저장
@@ -611,8 +629,8 @@
       const box=await sealToken(tok,pw);
       if(await openToken(box,pw)!==tok)throw new Error('잠그기 확인에 실패했어');
       await gh(tok,'PUT','publish-key.json',Object.assign({message:'전술판 올리기 비밀번호 설정',content:b64(enc.encode(JSON.stringify(box)+'\n')),branch:'main'},cur?{sha:cur.sha}:{}));
-      TOKEN=tok;$('stTok').value='';$('stPw').value='';$('stPw2').value='';
-      pmsg('stMsg','설정했어! 1~2분 뒤부터 이 비밀번호로 올릴 수 있어.');
+      keepToken(tok);$('stTok').value='';$('stPw').value='';$('stPw2').value='';
+      pmsg('stMsg','설정했어! 1~2분 뒤부터 이 비밀번호로 올릴 수 있어.');unlock();
     }catch(e){pmsg('stMsg',e.status===403||e.status===404?'이 저장소에 쓸 권한이 없는 토큰이야. Contents 읽기·쓰기 권한을 줘':(e.message||'저장 못 했어'),1);}
     finally{$('stGo').disabled=false;}
   };
@@ -657,15 +675,30 @@
     const h=location.hash;
     if(h.startsWith('#d=')){try{D=unpackable(await unpack(h.slice(3)));cur=0;banner='받은 그림이야. 고치면 이 기기에 저장돼.';}catch(e){D=null;toast('링크가 잘렸나 봐. 다시 받아줘');}}
     if(!D){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.D&&s.D.v===1){D=s.D;cur=s.cur!=null?s.cur:0;}}catch(e){}}
+    if(h==='#new'){ // 전술판 '새 장면 그리기': 하던 새 그림은 이어서, 기존 장면 고치던 거면 새로
+      if(D&&D.base){D=fresh(false);cur=0;setTimeout(save,0);}try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
     if(!D)D=fresh(false);
     D.memo=D.memo||'';D.steps.forEach(st=>{st.title=st.title||'';st.note=st.note||'';st.marks=st.marks||[];st.move=st.move||{};});
     render();
     await loadScenes();
     if(h.startsWith('#s=')&&SC){const [k,o]=decodeURIComponent(h.slice(3)).split(':');const nd=fromScene(k,o);if(nd){D=nd;cur=0;banner='지금 장면을 불러왔어. 바꾸고 싶은 자리랑 문구만 고치면 돼. 나머지는 그대로 남아.';$('base').value=D.base+(D.opt?':'+D.opt:'');save();render();}}
   }
-  window.addEventListener('hashchange',()=>{if(/^#[ds]=/.test(location.hash))location.reload();else if(location.hash==='#setup')$('setup').hidden=false;});
-  if(location.hash==='#setup')$('setup').hidden=false;
-  boot();
+  window.addEventListener('hashchange',()=>{if(/^#[ds]=/.test(location.hash)||location.hash==='#new')location.reload();else if(location.hash==='#setup')location.reload();});
+  // 들어갈 때 비밀번호: publish-key.json이 풀리면 연다. 같은 탭에서는 다시 안 묻는다
+  let opened=false;
+  function unlock(){if(opened)return;opened=true;document.body.classList.remove('locked');$('gate').hidden=true;boot();}
+  try{TOKEN=sessionStorage.getItem(TK)||null;}catch(e){}
+  if(location.hash==='#setup'){ // 운영진 설정: GitHub 토큰으로 여는 길
+    $('gateForm').hidden=true;$('gateHelp').textContent='올리기 설정 (운영진, 처음 한 번 · 비밀번호 바꿀 때)';
+    const st=$('setup');st.hidden=false;$('gate').appendChild(st);
+  }else if(TOKEN)unlock();
+  else{
+    $('gateForm').onsubmit=async e=>{e.preventDefault();const pw=$('gatePw').value;if(!pw){$('gatePw').focus();return;}
+      $('gateGo').disabled=true;pmsg('gateMsg','확인하는 중…');
+      try{await needToken(pw);$('gatePw').value='';unlock();}catch(err){pmsg('gateMsg',err.message||'못 열었어',1);$('gatePw').select();}
+      finally{$('gateGo').disabled=false;}};
+    setTimeout(()=>$('gatePw').focus(),50);
+  }
 })();
 </script>
 </body>
