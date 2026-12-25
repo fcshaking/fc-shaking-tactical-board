@@ -49,6 +49,8 @@
   .tab[aria-selected="true"]{background:var(--gc);color:var(--gi);border-color:var(--gc);font-weight:800}
   .tab .tmp{font-size:10.5px;font-weight:800;color:#ff9b9b;border:1px solid rgba(255,155,155,.5);border-radius:6px;padding:0 4px;line-height:1.5}
   .tab[aria-selected="true"] .tmp{color:inherit;border-color:currentColor;opacity:.75}
+  .tab .tadd{font-size:10.5px;font-weight:800;color:#8ef0b8;border:1px solid rgba(142,240,184,.5);border-radius:6px;padding:0 4px;line-height:1.5}
+  .tab[aria-selected="true"] .tadd{color:inherit;border-color:currentColor;opacity:.75}
   .group-h{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;border-radius:8px;padding:5px 10px;margin:18px 0 8px}
   .group-h[data-g="수비"]{background:#8cc8ff;color:#0a1a2a} .group-h[data-g="공격 전개"]{background:var(--us);color:var(--us-ink)} .group-h[data-g="세트피스"]{background:#ffa94d;color:#2a1600}
   .group-h:first-child{margin-top:0}
@@ -135,6 +137,8 @@
   .frame h3 .upd{margin-left:auto;font-size:11px;font-weight:600;color:var(--faint);white-space:nowrap}
   .frame ul{margin:0;padding-left:18px}
   .frame li{margin:4px 0;font-size:14px;color:#d5dcd2}
+  .drawlink{text-align:right;font-size:12.5px;margin:8px 6px 0;color:var(--faint)}
+  .drawlink a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--edge2)}
   footer{margin-top:26px;color:var(--faint);font-size:12px;line-height:1.55}
   @media (prefers-reduced-motion:reduce){.tab,.grp,.btn,.seg button{transition:none}}
 </style>
@@ -170,6 +174,7 @@
       </div>
     </div>
   </div>
+  <p class="drawlink"><a href="draw.html" id="editThis">✏️ 이 장면 고치기</a> · <a href="draw.html">새 장면 그리기</a></p>
 
   <section class="notes">
     <h2>요약</h2>
@@ -552,6 +557,45 @@
       notes:['가운데 → 왼쪽. 왼쪽은 옆으로 밀며 중간까지 오고, 가운데는 받으러 가다가 파라로 빠진다.','파라로 빠진 사람은 반드시 "서". 왼쪽이 중간으로 오면 다시 받아줘야 하니까.','중간에서 오른쪽에게. 여기서 A/B.','A: 가운데가 파포 깊숙이, 오른쪽이 앞으로 나가서 파포 슈팅. 중간 사람은 받아줄 자리 유지.','B: 가운데가 안으로 들어와 2대1 자리로, 왼쪽은 왼쪽으로 다시 벌린다. 오른쪽 → 가운데 주고 뛰면 왼쪽도 같이 올라가고, 가운데 → 오른쪽 주는 순간 왼쪽은 파포 깊숙이. 오른쪽 슈팅.'] },
 
   ];
+
+  /* ---------- 그리기 페이지에서 비밀번호로 올린 장면 (team-scenes.json) ----------
+     같은 key면 위 장면을 바꾸고, 새 key면 뒤에 붙는다. 바깥에서 온 데이터라 모양을 검사하고 글은 걸러서 쓴다. */
+  const GROUP_NAMES=['수비','세트피스','공격 전개'];
+  function cleanTeam(t){
+    const num=v=>typeof v==='number'&&isFinite(v)&&v>-6&&v<46, pt=v=>Array.isArray(v)&&v.length===2&&num(v[0])&&num(v[1]);
+    const plain=(v,n)=>typeof v==='string'?v.replace(/[<>&]/g,'').slice(0,n):'';
+    const rich=(v,n)=>typeof v!=='string'?'':v.slice(0,n).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/&lt;(\/?)b&gt;/g,'<$1b>').replace(/&lt;span class="risk"&gt;/g,'<span class="risk">').replace(/&lt;\/span&gt;/g,'</span>');
+    if(!t||typeof t!=='object'||!/^[a-z0-9-]{1,48}$/.test(t.key||'')||!GROUP_NAMES.includes(t.group))return null;
+    if(!Array.isArray(t.players)||!t.players.length||t.players.length>16)return null;
+    const players=[],ids=new Set();
+    for(const p of t.players){if(!p||!/^[a-z0-9]{1,8}$/.test(p.id||'')||ids.has(p.id)||(p.team!==US&&p.team!==THEM))return null;ids.add(p.id);players.push(P(p.id,p.team,plain(p.label,6)));}
+    const start={};for(const id of ids){if(!pt(t.start&&t.start[id]))return null;start[id]=t.start[id].slice();}
+    if(!pt(t.ball))return null;
+    const isId=v=>typeof v==='string'&&ids.has(v);
+    const mv=v=>pt(v)?v.slice():(v&&pt(v.to)&&(v.via==null||pt(v.via)))?(v.via?{to:v.to.slice(),via:v.via.slice()}:v.to.slice()):null;
+    const LT=['lane','ghost','block','shape','shot'],COL=/^(rgba?\([\d.,\s]+\)|#[0-9a-f]{3,8})$/i;
+    const step=x=>{if(!x||typeof x!=='object')return null;const o={title:plain(x.title,80),text:rich(x.text,700)};
+      if(x.move!=null){if(typeof x.move!=='object')return null;o.move={};for(const id in x.move){if(!ids.has(id))continue;const m=mv(x.move[id]);if(!m)return null;o.move[id]=m;}}
+      if(x.ball!=null){if(!pt(x.ball))return null;o.ball=x.ball.slice();}
+      if(Array.isArray(x.marks))o.marks=x.marks.filter(m=>m&&num(m.x)&&num(m.y)&&typeof m.t==='string'&&m.t.trim()).slice(0,10).map(m=>({x:m.x,y:m.y,t:plain(m.t,16)}));
+      if(Array.isArray(x.lines))o.lines=x.lines.filter(l=>Array.isArray(l)&&(l.length===3||l.length===4)&&LT.includes(l[l.length-1])&&(l.length===3?[l[0],l[1]].every(v=>isId(v)||pt(v)):(isId(l[0])||pt(l[0]))&&num(l[1])&&num(l[2]))).slice(0,12).map(l=>l.map(v=>Array.isArray(v)?v.slice():v));
+      if(Array.isArray(x.zones))o.zones=x.zones.filter(z=>z&&num(z.x)&&num(z.y)&&num(z.w)&&num(z.h)&&COL.test(z.c||'')&&(z.stroke==null||COL.test(z.stroke))).slice(0,6).map(z=>z.stroke?{x:z.x,y:z.y,w:z.w,h:z.h,c:z.c,stroke:z.stroke}:{x:z.x,y:z.y,w:z.w,h:z.h,c:z.c});
+      if(x.kick&&typeof x.kick==='object'){const k={};if(isId(x.kick.by))k.by=x.kick.by;if(isId(x.kick.to))k.to=x.kick.to;if(isId(x.kick.lead))k.lead=x.kick.lead;if(x.kick.space===true)k.space=true;if(Object.keys(k).length)o.kick=k;}
+      return o;};
+    const steps=arr=>{if(!Array.isArray(arr)||arr.length>30)return null;const r=arr.map(step);return r.some(x=>!x)?null:r;};
+    const st=steps(t.steps);if(!st)return null;
+    const sc={key:t.key,updated:/^\d{4}-\d{2}-\d{2}$/.test(t.updated||'')?t.updated:'2026-01-01',group:t.group,tab:plain(t.tab,24)||plain(t.title,14)||'추가 장면',title:plain(t.title,80)||plain(t.tab,24),
+      players,start,ball:t.ball.slice(),steps:st,notes:Array.isArray(t.notes)?t.notes.filter(x=>typeof x==='string'&&x.trim()).slice(0,10).map(x=>rich(x,400)):[]};
+    if(t.temp===true)sc.temp=true;if(t.team===true)sc.team=true;if(typeof t.by==='string'&&t.by.trim())sc.by=plain(t.by,12);
+    if(Array.isArray(t.options)&&t.options.length){const op=[];for(const o of t.options.slice(0,3)){if(!o||!/^[A-C]$/.test(o.key||''))return null;const os=steps(o.steps);if(!os||!os.length)return null;op.push({key:o.key,label:plain(o.label,40)||o.key,steps:os});}sc.options=op;}
+    if(!sc.steps.length&&!sc.options)return null;
+    return sc;
+  }
+  function addTeam(data){
+    if(!data||!Array.isArray(data.scenes))return;
+    data.scenes.slice(0,60).forEach(t=>{let sc=null;try{sc=cleanTeam(t);}catch(e){}if(!sc)return;const i=SCENES.findIndex(x=>x.key===sc.key);if(i>=0)SCENES[i]=sc;else SCENES.push(sc);});
+  }
 
   /* ---------- 공통 ---------- */
   const $=id=>document.getElementById(id);
@@ -1097,7 +1141,7 @@
   // 전술 고르기: 상황(수비/세트피스/공격 전개) 하나 고르면 그 상황 전술만 아래에
   const GROUPS=[{g:'수비',sub:'상대 공일 때'},{g:'세트피스',sub:'킥오프 · 킥인 · 코너'},{g:'공격 전개',sub:'우리 공일 때'}];
   const RANK=['our-kickoff','kickin-def','kickin-line','kickin-line-move','kickin-shot','corner-left','corner-right']; // 세트피스는 종류끼리
-  const ORDER=SCENES.map((s,i)=>i).sort((a,b)=>{const ga=GROUPS.findIndex(x=>x.g===SCENES[a].group),gb=GROUPS.findIndex(x=>x.g===SCENES[b].group);if(ga!==gb)return ga-gb;const ra=RANK.indexOf(SCENES[a].key),rb=RANK.indexOf(SCENES[b].key);return (ra-rb)||(a-b);});
+  let ORDER=[];const orderOf=()=>SCENES.map((s,i)=>i).sort((a,b)=>{const ga=GROUPS.findIndex(x=>x.g===SCENES[a].group),gb=GROUPS.findIndex(x=>x.g===SCENES[b].group);if(ga!==gb)return ga-gb;const ra=RANK.indexOf(SCENES[a].key),rb=RANK.indexOf(SCENES[b].key);return (ra-rb)||(a-b);});
   let curGroup=null;const lastInGroup={};
   function buildTabs(){
     tabs.innerHTML='<div class="groups"></div><div class="chips" role="tablist" aria-label="전술"></div>';
@@ -1112,7 +1156,7 @@
     const runs=[];ORDER.filter(i=>SCENES[i].group===g).forEach(i=>{const s=SCENES[i],[k,rest]=s.tab.includes(' · ')?s.tab.split(' · '):[null,s.tab];
       const last=runs[runs.length-1];if(k&&last&&last.k===k)last.items.push({i,rest,s});else runs.push({k,items:[{i,rest,s}]});});
     const chip=({i,rest,s})=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.dataset.i=i;b.setAttribute('aria-label',s.tab+(s.temp?' (임시)':''));
-      b.innerHTML=rest+(s.temp?'<span class="tmp">임시</span>':'');b.onclick=()=>loadScene(i,true);return b;};
+      b.innerHTML=rest+(s.temp?'<span class="tmp">임시</span>':'')+(s.team?'<span class="tadd">추가</span>':'');b.onclick=()=>loadScene(i,true);return b;};
     runs.forEach(r=>{if(!r.k){r.items.forEach(it=>ch.appendChild(chip(it)));return;}
       const l=document.createElement('span');l.className='kind';l.textContent=r.k;
       const box=document.createElement('span');box.className='kg';box.appendChild(l);
@@ -1141,7 +1185,7 @@
     stopPlay();pending=null;sceneIdx=i;const s=SCENES[i];optIdx=0;
     showGroup(s.group);lastInGroup[s.group]=i;
     tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',+t.dataset.i===i));
-    $('sceneTitle').textContent=s.title;$('sceneUpd').textContent='업데이트 '+s.updated.replace(/-/g,'.');
+    $('sceneTitle').textContent=s.title;$('sceneUpd').textContent='업데이트 '+s.updated.replace(/-/g,'.')+(s.by?' · '+s.by:'');
     const opts=$('opts');opts.innerHTML='';opts.hidden=!s.options;
     if(s.options)s.options.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o.label;b.setAttribute('aria-pressed',j===optIdx);b.onclick=()=>{if(optIdx===j)return;optIdx=j;switchOption();};opts.appendChild(b);});
     TEAM={};GKS={};PH={};s.players.forEach((pl,j)=>{TEAM[pl.id]=pl.team;GKS[pl.id]=isGK(pl);PH[pl.id]=[j*1.7,j*2.3+1];});
@@ -1234,19 +1278,26 @@
     v.loadScene(SCENES[sceneIdx]);v.setStatic(curStatic.step,curStatic.to);v.clearTrails();if(curFocus)v.focus(curFocus);
     vt.textContent=v===R3?'2D':'3D';vt.setAttribute('aria-label',v===R3?'위에서 보기(2D)로 바꾸기':'3D로 바꾸기');
   }
+  $('editThis').onclick=e=>{const s=SCENES[sceneIdx];e.currentTarget.href='draw.html#s='+encodeURIComponent(s.key+(s.options?':'+s.options[optIdx].key:''));};
   vt.onclick=()=>{if(!R3)return;const to3=view!==R3;useView(to3?R3:R2);try{localStorage.setItem('f2f-view',to3?'3d':'2d');}catch(e){}};
 
-  buildTabs();buildFrames();
-  if(want3d)box.classList.add('is3d','loading');
-  const h=location.hash.replace('#',''),hi=SCENES.findIndex(s=>s.key===h);
-  loadScene(hi>=0?hi:0,false);
-  requestAnimationFrame(frame);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>R2.fit());
-  const fontsReady=Promise.race([document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]);
-  import('./vendor/three.module.min.js').then(THREE=>fontsReady.then(()=>{
-    R3=make3D(THREE);vt.hidden=false;
-    if(want3d)useView(R3);else vt.textContent='3D';
-  })).catch(err=>{console.warn('3D를 못 켜서 2D로 보여줍니다',err);R3=null;vt.hidden=true;if(view!==R2)useView(R2);box.classList.remove('is3d','loading');R2.fit();});
+  function start(){
+    ORDER=orderOf();
+    buildTabs();buildFrames();
+    if(want3d)box.classList.add('is3d','loading');
+    const h=location.hash.replace('#',''),hi=SCENES.findIndex(s=>s.key===h);
+    loadScene(hi>=0?hi:0,false);
+    requestAnimationFrame(frame);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>R2.fit());
+    const fontsReady=Promise.race([document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,1500))]);
+    import('./vendor/three.module.min.js').then(THREE=>fontsReady.then(()=>{
+      R3=make3D(THREE);vt.hidden=false;
+      if(want3d)useView(R3);else vt.textContent='3D';
+    })).catch(err=>{console.warn('3D를 못 켜서 2D로 보여줍니다',err);R3=null;vt.hidden=true;if(view!==R2)useView(R2);box.classList.remove('is3d','loading');R2.fit();});
+  }
+  // 그리기 페이지에서 올린 장면을 먼저 불러온다 (없거나 늦으면 그냥 시작)
+  const teamLoad=fetch('team-scenes.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  Promise.race([teamLoad,new Promise(r=>setTimeout(()=>r(null),2500))]).then(d=>{try{addTeam(d);}catch(e){console.warn('추가 장면을 못 읽음',e);}start();});
 })();
 </script>
 
