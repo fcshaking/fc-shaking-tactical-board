@@ -140,7 +140,8 @@
   h1{flex:1 0 auto}
   .newdraw{font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;border:1px solid var(--edge2);border-radius:999px;padding:5px 11px;white-space:nowrap}
   .newdraw:hover{color:var(--text);border-color:var(--text)}
-  .drawlink{text-align:right;font-size:12.5px;margin:8px 6px 0;color:var(--faint)}
+  .drawlink{display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-align:right;font-size:12.5px;margin:8px 6px 0;color:var(--faint)}
+  .drawlink .dl-r{margin-left:auto} #hiddenLink[hidden]{display:none}
   .drawlink a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--edge2)}
   footer{margin-top:26px;color:var(--faint);font-size:12px;line-height:1.55}
   @media (prefers-reduced-motion:reduce){.tab,.grp,.btn,.seg button{transition:none}}
@@ -178,7 +179,7 @@
       </div>
     </div>
   </div>
-  <p class="drawlink"><a href="draw.html" id="editThis">✏️ 이 장면 고치기</a></p>
+  <p class="drawlink"><a href="draw.html#hidden" id="hiddenLink" hidden></a><span class="dl-r"><a href="draw.html" id="editThis">✏️ 이 장면 고치기</a> · <a href="draw.html" id="hideThis">🙈 이 장면 숨기기</a></span></p>
 
   <section class="notes">
     <h2>요약</h2>
@@ -596,10 +597,20 @@
     if(!sc.steps.length&&!sc.options)return null;
     return sc;
   }
+  let HIDDEN_N=0;
   function addTeam(data){
-    if(!data||!Array.isArray(data.scenes))return;
-    data.scenes.slice(0,60).forEach(t=>{let sc=null;try{sc=cleanTeam(t);}catch(e){}if(!sc)return;const i=SCENES.findIndex(x=>x.key===sc.key);if(i>=0)SCENES[i]=sc;else SCENES.push(sc);});
-    if(Array.isArray(data.hidden)){const H=new Set(data.hidden.filter(k=>typeof k==='string'));for(let i=SCENES.length-1;i>=0;i--)if(H.has(SCENES[i].key)&&SCENES.length>1)SCENES.splice(i,1);} // 숨긴 장면
+    // 그리기 페이지에서 방금 올리기·빼기·숨기기 한 건 f2f-pend에 10분 동안 남아 있다. 전술판 파일이 바뀌기 전(1~2분)에도 이 기기에서는 바로 보이게
+    let p=null;try{p=JSON.parse(localStorage.getItem('f2f-pend')||'null');}catch(e){}
+    if(!p||typeof p!=='object'||!(Date.now()-p.at<10*60e3))p=null;
+    const put=p&&p.put&&typeof p.put==='object'?p.put:{},del=new Set(p&&Array.isArray(p.del)?p.del:[]);
+    let list=(data&&Array.isArray(data.scenes)?data.scenes:[]).slice(0,60).filter(t=>t&&!del.has(t.key)&&!put[t.key]);
+    list=list.concat(Object.values(put).slice(0,20));
+    list.forEach(t=>{let sc=null;try{sc=cleanTeam(t);}catch(e){}if(!sc)return;const i=SCENES.findIndex(x=>x.key===sc.key);if(i>=0)SCENES[i]=sc;else SCENES.push(sc);});
+    // 숨긴 장면
+    const H=new Set(data&&Array.isArray(data.hidden)?data.hidden.filter(k=>typeof k==='string'):[]);
+    if(p){(p.hide||[]).forEach(k=>H.add(k));(p.show||[]).forEach(k=>H.delete(k));}
+    HIDDEN_N=SCENES.filter(s=>H.has(s.key)).length;
+    for(let i=SCENES.length-1;i>=0;i--)if(H.has(SCENES[i].key)&&SCENES.length>1)SCENES.splice(i,1);
   }
   // 그리기 페이지의 '전술판으로 보기': #p=<장면> (올리지 않고 이 기기에서만 재생)
   async function readPreview(){
@@ -1158,7 +1169,7 @@
   let curGroup=null;const lastInGroup={};
   function buildTabs(){
     tabs.innerHTML='<div class="groups"></div><div class="chips" role="tablist" aria-label="전술"></div>';
-    GROUPS.forEach(G=>{const b=document.createElement('button');b.className='grp';b.dataset.g=G.g;b.setAttribute('aria-pressed','false');b.innerHTML=`${G.g}<small>${G.sub}</small>`;
+    GROUPS.filter(G=>SCENES.some(s=>s.group===G.g)).forEach(G=>{const b=document.createElement('button');b.className='grp';b.dataset.g=G.g;b.setAttribute('aria-pressed','false');b.innerHTML=`${G.g}<small>${G.sub}</small>`;
       b.onclick=()=>{if(curGroup===G.g)return;loadScene(lastInGroup[G.g]!=null?lastInGroup[G.g]:ORDER.find(j=>SCENES[j].group===G.g),true);};tabs.firstChild.appendChild(b);});
   }
   function showGroup(g){
@@ -1291,10 +1302,12 @@
     v.loadScene(SCENES[sceneIdx]);v.setStatic(curStatic.step,curStatic.to);v.clearTrails();if(curFocus)v.focus(curFocus);
     vt.textContent=v===R3?'2D':'3D';vt.setAttribute('aria-label',v===R3?'위에서 보기(2D)로 바꾸기':'3D로 바꾸기');
   }
+  $('hideThis').onclick=e=>{const s=SCENES[sceneIdx];if(s.preview){e.preventDefault();return;}e.currentTarget.href='draw.html#hide='+encodeURIComponent(s.key);};
   $('editThis').onclick=e=>{const s=SCENES[sceneIdx];if(s.preview){e.currentTarget.href='draw.html';return;}e.currentTarget.href='draw.html#s='+encodeURIComponent(s.key+(s.options?':'+s.options[optIdx].key:''));};
   vt.onclick=()=>{if(!R3)return;const to3=view!==R3;useView(to3?R3:R2);try{localStorage.setItem('f2f-view',to3?'3d':'2d');}catch(e){}};
 
   function start(pk){
+    if(HIDDEN_N){const hl=$('hiddenLink');hl.hidden=false;hl.textContent=`🙈 숨긴 전술 ${HIDDEN_N}개`;}
     ORDER=orderOf();
     buildTabs();buildFrames();
     if(want3d)box.classList.add('is3d','loading');
