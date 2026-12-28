@@ -49,8 +49,6 @@
   .tab[aria-selected="true"]{background:var(--gc);color:var(--gi);border-color:var(--gc);font-weight:800}
   .tab .tmp{font-size:10.5px;font-weight:800;color:#ff9b9b;border:1px solid rgba(255,155,155,.5);border-radius:6px;padding:0 4px;line-height:1.5}
   .tab[aria-selected="true"] .tmp{color:inherit;border-color:currentColor;opacity:.75}
-  .tab .tadd{font-size:10.5px;font-weight:800;color:#8ef0b8;border:1px solid rgba(142,240,184,.5);border-radius:6px;padding:0 4px;line-height:1.5}
-  .tab[aria-selected="true"] .tadd{color:inherit;border-color:currentColor;opacity:.75}
   .group-h{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;border-radius:8px;padding:5px 10px;margin:18px 0 8px}
   .group-h[data-g="수비"]{background:#8cc8ff;color:#0a1a2a} .group-h[data-g="공격 전개"]{background:var(--us);color:var(--us-ink)} .group-h[data-g="세트피스"]{background:#ffa94d;color:#2a1600}
   .group-h:first-child{margin-top:0}
@@ -70,7 +68,7 @@
   .pl.us{background:var(--us);color:var(--us-ink)} .pl.them{background:var(--them);color:var(--them-ink)}
   .pl.sm{font-size:.82em}
   .pl.xs{font-size:.66em;letter-spacing:-.02em}
-  .ballv{position:absolute;left:0;top:0;width:var(--bw,4.52%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#111 0 34%,#fff 36% 100%);box-shadow:0 0 0 1.2px #111;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
+  .ballv{position:absolute;left:0;top:0;width:var(--bw,4.52%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 52%,#111 0 21%,transparent 23%),radial-gradient(circle at 50% 4%,#111 0 13%,transparent 15%),radial-gradient(circle at 94% 66%,#111 0 13%,transparent 15%),radial-gradient(circle at 10% 70%,#111 0 13%,transparent 15%),#fff;box-shadow:0 0 0 1.2px #111;will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0)}
   /* 3D 판 */
   .v3{display:none;position:relative;width:100%;aspect-ratio:.68;background:#0b1220}
   .v3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -143,6 +141,11 @@
   .drawlink{display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-align:right;font-size:12.5px;margin:8px 6px 0;color:var(--faint)}
   .drawlink .dl-r{margin-left:auto} #hiddenLink[hidden]{display:none}
   .drawlink a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--edge2)}
+  .textlink{display:flex;justify-content:center;align-items:center;gap:6px;margin:22px 0 0;padding:12px;border-radius:14px;border:1px solid var(--edge2);background:var(--card);color:var(--text);font-weight:700;font-size:14.5px;text-decoration:none}
+  .textonly,.textback{display:none}
+  body.textmode .textonly{display:block} body.textmode .textback{display:inline-block}
+  body.textmode :is(.picker,.board,.drawlink,.textlink,.legend,.newdraw:not(.textback)){display:none}
+  .frame h3 a{color:inherit;text-decoration:none}
   footer{margin-top:26px;color:var(--faint);font-size:12px;line-height:1.55}
   @media (prefers-reduced-motion:reduce){.tab,.grp,.btn,.seg button{transition:none}}
 </style>
@@ -153,6 +156,7 @@
   <header>
     <h1>쉐이킹 전술판</h1>
     <a class="newdraw" href="draw.html#new">＋ 새 장면 그리기</a>
+    <a class="newdraw textback" href="./">← 전술판으로</a>
     <div class="legend"><span><i class="us"></i>우리</span><span><i class="them"></i>상대</span><span>▲ 위가 상대 골대</span></div>
   </header>
 
@@ -193,8 +197,8 @@
       <div class="role"><div class="who">골레이로 지아</div><p>코너·킥인 때 앞1 왼쪽(골라인 쪽)은 지아 몫. 잡으면 바로 끝이 뛰는 앞 공간으로 던지기.</p></div>
     </div>
 
-    <h2>장면별 메모</h2>
-    <div id="frames"></div>
+    <a class="textlink" href="?text">📄 전술 전체 글로 보기</a>
+    <div class="textonly"><h2>전술별 정리</h2><div id="frames"></div></div>
   </section>
 
 </div>
@@ -583,10 +587,11 @@
     const step=x=>{if(!x||typeof x!=='object')return null;const o={title:plain(x.title,80),text:rich(x.text,700)};
       if(x.move!=null){if(typeof x.move!=='object')return null;o.move={};for(const id in x.move){if(!ids.has(id))continue;const m=mv(x.move[id]);if(!m)return null;o.move[id]=m;}}
       if(x.ball!=null){if(!pt(x.ball))return null;o.ball=x.ball.slice();}
+      if(x.ballVia!=null){if(!pt(x.ballVia))return null;o.ballVia=x.ballVia.slice();}
       if(Array.isArray(x.marks))o.marks=x.marks.filter(m=>m&&num(m.x)&&num(m.y)&&typeof m.t==='string'&&m.t.trim()).slice(0,10).map(m=>({x:m.x,y:m.y,t:plain(m.t,16)}));
       if(Array.isArray(x.lines))o.lines=x.lines.filter(l=>Array.isArray(l)&&(l.length===3||l.length===4)&&LT.includes(l[l.length-1])&&(l.length===3?[l[0],l[1]].every(v=>isId(v)||pt(v)):(isId(l[0])||pt(l[0]))&&num(l[1])&&num(l[2]))).slice(0,12).map(l=>l.map(v=>Array.isArray(v)?v.slice():v));
       if(Array.isArray(x.zones))o.zones=x.zones.filter(z=>z&&num(z.x)&&num(z.y)&&num(z.w)&&num(z.h)&&COL.test(z.c||'')&&(z.stroke==null||COL.test(z.stroke))).slice(0,6).map(z=>z.stroke?{x:z.x,y:z.y,w:z.w,h:z.h,c:z.c,stroke:z.stroke}:{x:z.x,y:z.y,w:z.w,h:z.h,c:z.c});
-      if(x.kick&&typeof x.kick==='object'){const k={};if(isId(x.kick.by))k.by=x.kick.by;if(isId(x.kick.to))k.to=x.kick.to;if(isId(x.kick.lead))k.lead=x.kick.lead;if(x.kick.space===true)k.space=true;if(Object.keys(k).length)o.kick=k;}
+      if(x.kick&&typeof x.kick==='object'){const k={};if(isId(x.kick.by))k.by=x.kick.by;if(isId(x.kick.to))k.to=x.kick.to;if(isId(x.kick.lead))k.lead=x.kick.lead;if(x.kick.space===true)k.space=true;if(x.kick.lift===true)k.lift=true;if(x.kick.shot===true)k.shot=true;if(x.kick.pace==='soft'||x.kick.pace==='hard')k.pace=x.kick.pace;if(x.kick.style==='instep'||x.kick.style==='toe')k.style=x.kick.style;if(Object.keys(k).length)o.kick=k;}
       return o;};
     const steps=arr=>{if(!Array.isArray(arr)||arr.length>30)return null;const r=arr.map(step);return r.some(x=>!x)?null:r;};
     const st=steps(t.steps);if(!st)return null;
@@ -679,17 +684,20 @@
       const mv=st.move||{},P1={...P0};for(const id in mv)P1[id]=tgt(mv[id]);
       let A=null;
       if(st.ball){
-        const K=st.kick||{},sl=(st.lines||[]).find(l=>l[l.length-1]==='shot'),shot=!!sl&&(st.ball[1]<1.5||st.ball[1]>38.5);
-        let by=K.by||(shot&&typeof sl[0]==='string'?sl[0]:null)||own;
+        const K=st.kick||{},sl=(st.lines||[]).find(l=>l[l.length-1]==='shot'),shot=K.shot===true||(!!sl&&(st.ball[1]<1.5||st.ball[1]>38.5));
+        let by=K.by||(shot&&sl&&typeof sl[0]==='string'?sl[0]:null)||own;
         if(!by){let m=1.5;for(const id in P0){const d=dist(P0[id],b);if(d<m){m=d;by=id;}}}
         if(!by){let m=1;for(const id in mv){const d=pathNear(P0[id],mv[id],b);if(d<m){m=d;by=id;}}}
         if(by){
-          const carry=!shot&&!K.to&&!K.space&&!K.lead&&!!mv[by]&&dist(P1[by],st.ball)<2.1&&(by===own||pathNear(P0[by],mv[by],b)<1);
+          const carry=!shot&&!K.lift&&!K.to&&!K.space&&!K.lead&&!!mv[by]&&dist(P1[by],st.ball)<2.1&&(by===own||pathNear(P0[by],mv[by],b)<1);
           let kind=carry?'carry':shot?'shot':(own===by&&gk(by)?'throw':'pass'),to=null;
           if(kind==='pass'||kind==='throw'){
             if(K.to)to=K.to;else if(!K.space&&!K.lead){let m=2;for(const id in P1){if(id===by)continue;const d=dist(P1[id],st.ball);if(d<m){m=d;to=id;}}}}
           A={kind,by,to,lead:K.lead||null,catch:!!to&&gk(to),pick:kind==='carry'&&by!==own};
           own=kind==='carry'?by:to;
+        }else{ // 찰 사람이 없으면(떨어진 공을 그리기에서 옮긴 경우) 공만 그 자리로 굴러간다. 도착점에 있는 사람이 받는다
+          let to=null,m=2;for(const id in P1){const d=dist(P1[id],st.ball);if(d<m){m=d;to=id;}}
+          A={kind:'roll',by:null,to,lead:null,catch:!!to&&gk(to),pick:false};own=to;
         }
       }
       acts.push(A);owns.push(own);P0=P1;if(st.ball)b=st.ball.slice();
@@ -706,6 +714,7 @@
   function pathAt(a,m,t){const b=tgt(m);if(m.via){const c=m.via,u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]];}return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
   function pathLen(a,m){let L=0,q=a;for(let i=1;i<=12;i++){const r=pathAt(a,m,i/12);L+=Math.hypot(r[0]-q[0],r[1]-q[1]);q=r;}return L;}
   const RUN={us:4.1,them:3.9}; // m/s
+  const PACE=K=>K.pace==='soft'?1.45:K.pace==='hard'?.7:1; // 공 세기: 약하게면 천천히, 세게면 빨리
   const FOOT=.5, HAND=.5, HAND_H=1.45; // 공 자리: 발 앞 / 골레 손
   let TEAM={}, GKS={}, PH={}, segs={}, act={}, vel={}, face={}, FACE0={}, ab=null, abh=0, BT=[], ACTS=[];
   const abv=[0,0];
@@ -739,8 +748,12 @@
     const atk=bn.own?TEAM[bn.own]:A&&A.by?TEAM[A.by]:(SCENES[sceneIdx].group==='수비'?'them':'us');
     const plan={},nth={us:0,them:0};
     for(const id in moves){if(!segs[id])continue;plan[id]={delay:Math.min(nth[TEAM[id]]++*.12,.3),dur:Math.max(.7,pathLen(from[id],moves[id])/RUN[TEAM[id]]),m:moves[id]};}
-    let kick=null,pick=null;
-    if(A&&A.kind==='carry'){ // 드리블: 공은 발 앞에 붙어서 같이 간다
+    let kick=null,pick=null,roll=null;
+    if(A&&A.kind==='roll'){
+      const K=st.kick||{},d=dist(bn.pos,st.ball),f=(K.lift?clamp(d/9,.7,2.4):clamp(d/11,.35,2))*PACE(K),rc=A.to&&segs[A.to]?A.to:null;let tK=T0+.15;
+      if(rc&&plan[rc]){const r=plan[rc],tA=r.delay+r.dur-.08;if(tA-f>=tK)tK=tA-f;else r.delay+=tK+f-tA;}
+      roll={tk:t+tK/sp,f,rc};
+    }else if(A&&A.kind==='carry'){ // 드리블: 공은 발 앞에 붙어서 같이 간다
       const c=plan[A.by];if(c)c.delay=Math.min(c.delay,.1)+T0;
       if(A.pick){pick={k:'pick',id:A.by,at:bn.pos,t0:t+T0/sp,max:Infinity};BT.push(pick);} // 굴러 있는 공을 지나가다 줍는다
     }else if(A&&segs[A.by]){
@@ -756,9 +769,10 @@
       const rcv=A.to||A.lead,rEnd=rcv?(plan[rcv]?tgt(plan[rcv].m):from[rcv]):null;
       const aim=shot?[clamp(st.ball[0],8.75,11.25),st.ball[1]<20?-.6:40.6]:(A.to?rEnd:st.ball.slice()); // 슛은 그물까지
       const dir=unit(K,aim),o=throwing?[K[0]-dir[0]*.1,K[1]-dir[1]*.1]:[K[0]+dir[0]*FOOT,K[1]+dir[1]*FOOT],d=dist(o,aim);
-      const f=shot?clamp(d/18,.25,1):throwing?clamp(d/13,.6,2.2):clamp(d/11,.35,2);
+      const KK=st.kick||{},toe=KK.style==='toe',instep=KK.style==='instep';
+      const f=(shot?(toe?clamp(d/22,.2,.8):clamp(d/18,.25,1)):throwing?clamp(d/13,.6,2.2):KK.lift?clamp(d/9,.7,2.4):instep?clamp(d/14,.3,1.6):clamp(d/11,.35,2))*PACE(KK);
       const yaw=Math.atan2(dir[0],dir[1]),y0=app>0?yawTo(from[kb],bp):(face[kb]!=null?face[kb]:defYaw(kb)),turn=Math.abs(lerpAng(0,yaw-y0,1));
-      const wind=(throwing?.5:shot?.32:.28)+(turn>1?.15:0)+(app>0?.1:0); // 많이 돌아야 하면 조금 더
+      const wind=(throwing?.5:toe?.16:shot?.32:.28)+(turn>1?.15:0)+(app>0?.1:0); // 많이 돌아야 하면 조금 더 · 토킥은 짧게
       let tK=T0+app+wind;
       if(rcv&&plan[rcv]){const r=plan[rcv],tA=r.delay+r.dur-.08;if(tA-f>=tK)tK=tA-f;else r.delay+=tK+f-tA;} // 뛰어 들어오는 발 앞에 맞춰서
       const tk=t+tK/sp,L=[];
@@ -786,13 +800,22 @@
     }
     let end=t;for(const id in segs)end=Math.max(end,endOf(id));
     if(pick)pick.max=endOf(A.by)+.3;
+    if(roll){
+      const {tk,f,rc}=roll,ta=tk+f/sp;let to=st.ball.slice(),h1=0;
+      if(rc){const R=posAt(rc,ta),R2=posAt(rc,ta+.06),fd=dist(R,R2)>.06?unit(R,R2):unit(R,bn.pos),r=A.catch?HAND:FOOT;to=[R[0]+fd[0]*r,R[1]+fd[1]*r];h1=A.catch?HAND_H:0;}
+      const K=st.kick||{},d=dist(bn.pos,to);
+      BT.push({k:'fly',t0:tk,dur:f/sp,from:null,to,h0:null,h1,arc:K.lift?clamp(d*.14,1.4,3.4):0,rcv:rc,via:st.ballVia||null});
+      BT.push(rc?{k:'own',id:rc,t0:ta}:{k:'rest',at:to.slice(),t0:ta});
+      if(rc)ACTS.push({id:rc,type:A.catch?'catch':'trap',t:ta});
+      end=Math.max(end,ta);
+    }
     if(kick){
       const {kb,throwing,shot,mine,bp,o,yaw,d,f,tk,app}=kick,ta=tk+f/sp,rc=A.to&&segs[A.to]?A.to:null;
       if(!mine&&!throwing)BT.push({k:'pick',id:kb,at:bp.slice(),t0:t+T0/sp,max:t+(T0+app+.1)/sp}); // 떨어진 공은 와서 잡고
       let to=kick.aim.slice(),h1=0;
       if(rc){const R=posAt(rc,ta),R2=posAt(rc,ta+.06),fd=dist(R,R2)>.06?unit(R,R2):unit(R,o),r=A.catch?HAND:FOOT;to=[R[0]+fd[0]*r,R[1]+fd[1]*r];h1=A.catch?HAND_H:0;}
-      const arc=throwing?Math.min(2.4,d*.07):shot?.3:(d>20?Math.min(2,d*.06):0);
-      BT.push({k:'fly',t0:tk,dur:f/sp,from:null,to,h0:null,h1,arc,rcv:rc}); // 나가는 자리·높이는 그 순간 발(손)에서
+      const KK=st.kick||{},arc=throwing?Math.min(2.4,d*.07):KK.lift?(shot?1.6:clamp(d*.14,1.4,3.4)):shot?(KK.style==='toe'?.15:.3):KK.style==='instep'?Math.min(.5,d*.02):(d>20?Math.min(2,d*.06):0);
+      BT.push({k:'fly',t0:tk,dur:f/sp,from:null,to,h0:null,h1,arc,rcv:rc,via:st.ballVia||null}); // 나가는 자리·높이는 그 순간 발(손)에서
       BT.push(rc?{k:'own',id:rc,t0:ta}:{k:'rest',at:to.slice(),t0:ta});
       ACTS.push({id:kb,type:throwing?'throw':shot?'shot':'kick',t:tk,yaw});
       if(rc)ACTS.push({id:rc,type:A.catch?'catch':'trap',t:ta});
@@ -846,7 +869,8 @@
         if(a){const k=ss((t-a.t+.5)/.45),f=dirOf(face[P.id]);bt=[bt[0]-f[0]*.6*k,bt[1]-f[1]*.6*k];h+=.8*k;}}} // 머리 위로 들어 올렸다가 던진다
     else if(P.k==='fly'){if(!P.from){P.from=ab?ab.slice():P.to.slice();P.h0=abh;}const u=clamp((t-P.t0)/P.dur,0,1),e=u*(1.3-.3*u);let to=P.to;
       if(P.rcv&&act[P.rcv]){const q=posAt(P.rcv,t),w=ss(u);to=[to[0]+(act[P.rcv][0]-q[0])*w,to[1]+(act[P.rcv][1]-q[1])*w];} // 받는 사람 실제 발로
-      bt=[P.from[0]+(to[0]-P.from[0])*e,P.from[1]+(to[1]-P.from[1])*e];h=P.h0*(1-u)+P.h1*u+P.arc*4*u*(1-u);}
+      if(P.via){const c=P.via,w=1-e;bt=[w*w*P.from[0]+2*w*e*c[0]+e*e*to[0],w*w*P.from[1]+2*w*e*c[1]+e*e*to[1]];} // 감아차기
+      else bt=[P.from[0]+(to[0]-P.from[0])*e,P.from[1]+(to[1]-P.from[1])*e];h=P.h0*(1-u)+P.h1*u+P.arc*4*u*(1-u);}
     else bt=P.at;
     if(!ab){ab=bt.slice();abh=h;}
     if(P.k==='fly'){abv[0]=(bt[0]-ab[0])/dt;abv[1]=(bt[1]-ab[1])/dt;ab[0]=bt[0];ab[1]=bt[1];abh=h;}
@@ -903,20 +927,21 @@
         const t=el('text',{y:.3,'text-anchor':'middle','font-size':.78,'font-weight':800,'font-family':'var(--font)',fill:'#fff'},g);t.textContent=m.t;});
     }
     function clearTrails(){svg.querySelectorAll('.trail').forEach(n=>n.remove());}
-    function setTrails(from,moves,bFrom,bTo,end){
-      clearTrails();const lg=svg.querySelector('#lines');if(!lg)return;
+    function setTrails(from,moves,bFrom,bTo,end,bo){
+      clearTrails();const lg=svg.querySelector('#lines');if(!lg)return;bo=bo||{};
       for(const id in moves){const a=from[id],m=moves[id],b=tgt(m);if(!a||!nodes[id]||Math.hypot(b[0]-a[0],b[1]-a[1])<.05)continue;
         const col=TEAM[id]==='us'?'rgba(255,210,51,.9)':'rgba(244,245,241,.7)';
         const d=m.via?`M ${a[0]} ${a[1]} Q ${m.via[0]} ${m.via[1]} ${b[0]} ${b[1]}`:`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`;
         el('path',{d,fill:'none',stroke:col,'stroke-width':.22,'stroke-dasharray':'.5 .35','stroke-linecap':'round',class:'trail'},lg);
         arrowHead(lg,m.via?m.via:a,b,col,.75).setAttribute('class','trail');}
-      if(bFrom&&bTo&&Math.hypot(bTo[0]-bFrom[0],bTo[1]-bFrom[1])>.05){el('line',{x1:bFrom[0],y1:bFrom[1],x2:bTo[0],y2:bTo[1],stroke:'rgba(255,255,255,.9)','stroke-width':.2,class:'trail'},lg);arrowHead(lg,bFrom,bTo,'rgba(255,255,255,.9)',.8).setAttribute('class','trail');}
+      if(bFrom&&bTo&&Math.hypot(bTo[0]-bFrom[0],bTo[1]-bFrom[1])>.05){const v=bo.via,a={d:v?`M ${bFrom[0]} ${bFrom[1]} Q ${v[0]} ${v[1]} ${bTo[0]} ${bTo[1]}`:`M ${bFrom[0]} ${bFrom[1]} L ${bTo[0]} ${bTo[1]}`,fill:'none',stroke:'rgba(255,255,255,.9)','stroke-width':.2,class:'trail'};if(bo.lift)a['stroke-dasharray']='.6 .4';el('path',a,lg);arrowHead(lg,v||bFrom,bTo,'rgba(255,255,255,.9)',.8).setAttribute('class','trail');}
       trailEnd=end;faded=false;
     }
+    let brot=0;
     function update(S,dt,t){
       if(!W){fit();if(!W)return;}
       for(const id in nodes){const p=S.p[id];if(!p)continue;nodes[id].style.transform=`translate3d(${(p[0]+1.5)*W/23-pw/2}px,${(p[1]+2.4)*H/44.8-pw/2}px,0)`;}
-      if(ballNode)ballNode.style.transform=`translate3d(${(S.b[0]+1.5)*W/23-bw/2}px,${(S.b[1]+2.4)*H/44.8-bw/2}px,0) scale(${1+S.h*.22})`;
+      if(ballNode){brot=(brot+Math.hypot(S.bv[0],S.bv[1])*dt*260)%360;ballNode.style.transform=`translate3d(${(S.b[0]+1.5)*W/23-bw/2}px,${(S.b[1]+2.4)*H/44.8-bw/2}px,0) scale(${1+S.h*.22}) rotate(${brot.toFixed(1)}deg)`;}
       if(!faded&&t>trailEnd){faded=true;svg.querySelectorAll('.trail').forEach(n=>n.setAttribute('opacity','.4'));}
     }
     window.addEventListener('resize',fit);
@@ -1079,12 +1104,13 @@
     }
     let trailMats=[],trailEnd=0;
     function clearTrails(){clearGroup(trailG);trailMats=[];}
-    function setTrails(from,moves,bFrom,bTo,end){
-      clearTrails();trailEnd=end;
+    function setTrails(from,moves,bFrom,bTo,end,bo){
+      clearTrails();trailEnd=end;bo=bo||{};
       for(const id in moves){const a=from[id],m=moves[id],b=tgt(m);if(!a||!H[id]||Math.hypot(b[0]-a[0],b[1]-a[1])<.05)continue;
         const pts=m.via?Array.from({length:17},(_,k)=>pathAt(a,m,k/16)):[a,b];
         trailMats.push(...addStrip(trailG,pts,{c:TEAM[id]==='us'?'rgba(255,210,51,.9)':'rgba(244,245,241,.7)',w:.22,dash:[.5,.35],arrow:.8},.045));}
-      if(bFrom&&bTo&&Math.hypot(bTo[0]-bFrom[0],bTo[1]-bFrom[1])>.05)trailMats.push(...addStrip(trailG,[bFrom,bTo],{c:'rgba(255,255,255,.9)',w:.2,arrow:.85},.05));
+      if(bFrom&&bTo&&Math.hypot(bTo[0]-bFrom[0],bTo[1]-bFrom[1])>.05){const pts=bo.via?Array.from({length:17},(_,k)=>pathAt(bFrom,{to:bTo,via:bo.via},k/16)):[bFrom,bTo];
+        trailMats.push(...addStrip(trailG,pts,Object.assign({c:'rgba(255,255,255,.9)',w:.2,arrow:.85},bo.lift?{dash:[.6,.4]}:{}),.05));}
       trailMats.forEach(m=>m.userData.base=m.opacity);
     }
 
@@ -1180,14 +1206,14 @@
     const runs=[];ORDER.filter(i=>SCENES[i].group===g).forEach(i=>{const s=SCENES[i],[k,rest]=s.tab.includes(' · ')?s.tab.split(' · '):[null,s.tab];
       const last=runs[runs.length-1];if(k&&last&&last.k===k)last.items.push({i,rest,s});else runs.push({k,items:[{i,rest,s}]});});
     const chip=({i,rest,s})=>{const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.dataset.i=i;b.setAttribute('aria-label',s.tab+(s.temp?' (임시)':''));
-      b.innerHTML=rest+(s.temp?'<span class="tmp">임시</span>':'')+(s.team?'<span class="tadd">추가</span>':'');b.onclick=()=>loadScene(i,true);return b;};
+      b.innerHTML=rest+(s.temp?'<span class="tmp">임시</span>':'');b.onclick=()=>loadScene(i,true);return b;};
     runs.forEach(r=>{if(!r.k){r.items.forEach(it=>ch.appendChild(chip(it)));return;}
       const l=document.createElement('span');l.className='kind';l.textContent=r.k;
       const box=document.createElement('span');box.className='kg';box.appendChild(l);
       const n=r.items.length<=3?r.items.length:1;r.items.slice(0,n).forEach(it=>box.appendChild(chip(it)));ch.appendChild(box);
       r.items.slice(n).forEach(it=>ch.appendChild(chip(it)));});
   }
-  function buildFrames(){const f=$('frames');let g=null,n=0;ORDER.forEach(i=>{const s=SCENES[i];if(s.group!==g){g=s.group;n=0;const h=document.createElement('h3');h.className='group-h';h.dataset.g=g;h.textContent=g;f.appendChild(h);}const d=document.createElement('div');d.className='frame';n++;d.innerHTML=`<h3><span class="k">${n}</span>${s.title}<span class="upd">${s.updated.replace(/-/g,'.')}</span></h3><ul>${s.notes.map(x=>`<li>${x}</li>`).join('')}</ul>`;f.appendChild(d);});}
+  function buildFrames(){const f=$('frames');let g=null,n=0;ORDER.forEach(i=>{const s=SCENES[i];if(s.group!==g){g=s.group;n=0;const h=document.createElement('h3');h.className='group-h';h.dataset.g=g;h.textContent=g;f.appendChild(h);}const d=document.createElement('div');d.className='frame';n++;d.innerHTML=`<h3><span class="k">${n}</span><a href="./#${s.key}">${s.title} ›</a><span class="upd">${s.updated.replace(/-/g,'.')}</span></h3><ul>${s.notes.map(x=>`<li>${x}</li>`).join('')}</ul>`;f.appendChild(d);});}
 
   const R2=make2D();let R3=null,view=R2;
   let want3d=true;try{want3d=localStorage.getItem('f2f-view')!=='2d';}catch(e){}
@@ -1246,7 +1272,7 @@
     const t=NOW();pending=null;stepIdx=k;showCaption(k);
     const E=endState(s,k),bFrom=ab?ab.slice():E.b,moving=!!(st.move||st.ball);
     const r=moving?runStep(st,ballActs(s).acts[k],t):{end:t,from:{}};
-    setStaticCur(st,E.p);view.setTrails(r.from,st.move||{},bFrom,st.ball?E.b:null,r.end);focusOn(k);
+    setStaticCur(st,E.p);view.setTrails(r.from,st.move||{},bFrom,st.ball?E.b:null,r.end,{via:st.ballVia,lift:!!(st.kick&&st.kick.lift)});focusOn(k);
     motionEnd=r.end;nextAt=r.end+(moving?HOLD_MOVE:HOLD_STILL)/speed;
   }
   function settleTo(k,after){ // 그 단계 자리로 걸어서 (이전, 단계 점프, 옵션 바꿀 때)
@@ -1307,6 +1333,7 @@
   vt.onclick=()=>{if(!R3)return;const to3=view!==R3;useView(to3?R3:R2);try{localStorage.setItem('f2f-view',to3?'3d':'2d');}catch(e){}};
 
   function start(pk){
+    if(/[?&]text\b/.test(location.search)){document.body.classList.add('textmode');document.title='쉐이킹 전술판 · 글로 보기';ORDER=orderOf();buildFrames();return;} // 글로 보기: 판 없이 글만
     if(HIDDEN_N){const hl=$('hiddenLink');hl.hidden=false;hl.textContent=`🙈 숨긴 전술 ${HIDDEN_N}개`;}
     ORDER=orderOf();
     buildTabs();buildFrames();
